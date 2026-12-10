@@ -62,9 +62,18 @@
           "**/*",
           "!**/.git/**",
           "!**/__pycache__/**",
+          "!**/*.pyc",
           "!**/scrape_results/**",
           "!**/uploads/**",
           "!**/logs/**",
+          "!**/whatsapp_session/**",
+          "!**/whatsapp_session_edge/**",
+          "!**/scratch/**",
+          "!**/tests/**",
+          "!test_main.py",
+          "!**/*.db",
+          "!**/*.db-wal",
+          "!**/*.db-shm",
           "!**/.env.example"
         ]
       },
