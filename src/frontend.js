@@ -154,49 +154,43 @@ function cleanupFrontendProcess() {
  * @returns {Promise<string>} resolved URL
  */
 async function resolveFrontendTarget({ updateSplashStep, updateSplashStatus }) {
+  const step = (state, detail, pct) => updateSplashStep && updateSplashStep("interface", state, detail, pct);
   let resolvedFrontendUrl = process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, "") : null;
 
-  if (!resolvedFrontendUrl) {
-    // 1. First probe if local Next.js frontend is already active on localhost:3000
+  if (resolvedFrontendUrl) {
+    step("active", "Loading your dashboard");
+  } else if (!app.isPackaged) {
+    // Development only: reuse a running local UI, or start one.
     const isLocalRunning = await checkFrontendReady(LOCAL_FRONTEND_URL);
-
     if (isLocalRunning) {
-      resolvedFrontendUrl = LOCAL_FRONTEND_URL;
       console.log(`[ELECTRON] Local frontend detected at ${LOCAL_FRONTEND_URL}`);
-      if (updateSplashStep) updateSplashStep("frontend", "done", "Connected to local UI (localhost:3000) ✓");
-    } else if (!app.isPackaged) {
-      // 2. In unpackaged dev mode, start local dev server if not running
-      if (updateSplashStep) updateSplashStep("frontend", "active", "Starting local Next.js dev server...");
-      if (updateSplashStatus) updateSplashStatus("Starting Frontend UI...");
+    } else {
+      step("active", "Building the interface (developer mode)");
       startFrontendDevServer();
-
       const frontendStart = Date.now();
-      let isReady = false;
       while (Date.now() - frontendStart < 60000) {
         await new Promise((r) => setTimeout(r, 1000));
-        isReady = await checkFrontendReady(LOCAL_FRONTEND_URL);
-        if (isReady) {
-          if (updateSplashStep) updateSplashStep("frontend", "done", "Frontend UI ready ✓");
-          if (updateSplashStatus) updateSplashStatus("Frontend ready ✓  Launching app...");
-          break;
-        }
-        const elapsed = Math.round((Date.now() - frontendStart) / 1000);
-        if (updateSplashStep) updateSplashStep("frontend", "active", `Compiling... (${elapsed}s)`);
-        if (updateSplashStatus) updateSplashStatus(`Starting Frontend UI... (${elapsed}s)`);
+        if (await checkFrontendReady(LOCAL_FRONTEND_URL)) break;
+        const elapsed = Date.now() - frontendStart;
+        step("active", "Building the interface (developer mode)", Math.min(95, Math.round((elapsed / 30000) * 100)));
       }
-      resolvedFrontendUrl = LOCAL_FRONTEND_URL;
-    } else {
-      // 3. In packaged / win-unpacked mode: local server not active, fall back to cloud Vercel frontend
-      console.log(`[ELECTRON] Local frontend not running on ${FRONTEND_PORT}, falling back to cloud: ${CLOUD_FRONTEND_URL}`);
-      if (updateSplashStep) updateSplashStep("frontend", "active", "Connecting to cloud frontend...");
-      const isCloudReady = await checkFrontendReady(CLOUD_FRONTEND_URL);
-      resolvedFrontendUrl = CLOUD_FRONTEND_URL;
-      if (updateSplashStep) updateSplashStep("frontend", "done", isCloudReady ? "Cloud frontend active ✓" : "Cloud frontend reachable ✓");
     }
+    resolvedFrontendUrl = LOCAL_FRONTEND_URL;
   } else {
-    if (updateSplashStep) updateSplashStep("frontend", "done", `Custom frontend (${resolvedFrontendUrl}) ✓`);
+    // Packaged app: always use the official hosted interface. Never load an
+    // arbitrary page that happens to be listening on localhost:3000.
+    step("active", "Connecting to Easitude");
+    const isCloudReady = await checkFrontendReady(CLOUD_FRONTEND_URL);
+    if (!isCloudReady) {
+      step("active", "Waiting for your internet connection");
+      for (let i = 0; i < 5 && !(await checkFrontendReady(CLOUD_FRONTEND_URL)); i++) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+    resolvedFrontendUrl = CLOUD_FRONTEND_URL;
   }
 
+  if (updateSplashStatus) updateSplashStatus("Interface ready");
   setFrontendBaseUrl(resolvedFrontendUrl);
   return resolvedFrontendUrl;
 }

@@ -38,7 +38,7 @@ function createMainWindow({ onShow } = {}) {
     height: 900,
     minWidth: 1080,
     minHeight: 700,
-    title: `DataKarkhana Desktop v${appVersion}`,
+    title: `Easitude Desktop v${appVersion}`,
     backgroundColor: "#070b14",
     icon: ICON_PATH,
     show: false,
@@ -56,9 +56,9 @@ function createMainWindow({ onShow } = {}) {
     event.preventDefault();
     const ver = app.getVersion();
     if (title && !title.includes(`v${ver}`)) {
-      mainWindow.setTitle(`${title} — DataKarkhana Desktop v${ver}`);
+      mainWindow.setTitle(`${title} — Easitude Desktop v${ver}`);
     } else {
-      mainWindow.setTitle(`DataKarkhana Desktop v${ver}`);
+      mainWindow.setTitle(`Easitude Desktop v${ver}`);
     }
   });
 

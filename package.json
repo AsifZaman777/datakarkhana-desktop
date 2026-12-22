@@ -1,7 +1,7 @@
 {
-  "name": "datakhuji",
+  "name": "easitude",
   "version": "2.3.9",
-  "description": "Datakhuji Desktop App",
+  "description": "Easitude Desktop App",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -18,9 +18,9 @@
     "selenium",
     "scraper",
     "marketing",
-    "datakarkhana"
+    "easitude"
   ],
-  "author": "DataKarkhana",
+  "author": "Easitude",
   "license": "Commercial",
   "dependencies": {
     "electron-updater": "^6.8.9"
@@ -31,8 +31,8 @@
   },
   "build": {
     "appId": "com.datakarkhana.desktop",
-    "productName": "Datakhuji",
-    "copyright": "Copyright © 2026 DataKarkhana",
+    "productName": "Easitude",
+    "copyright": "Copyright © 2026 Easitude",
     "publish": [
       {
         "provider": "github",
@@ -97,8 +97,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Datakhuji",
-      "differentialPackage": true
+      "shortcutName": "Easitude",
+      "differentialPackage": true,
+      "artifactName": "Easitude-Setup-${version}.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",

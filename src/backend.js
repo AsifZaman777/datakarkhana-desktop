@@ -153,10 +153,11 @@ async function startPythonBackend(onStatus) {
     backendEnv = await ensureBackendEnvironment({ backendDir, appDataDir }, onStatus);
   } catch (err) {
     console.error("[ELECTRON] Failed to prepare backend environment:", err);
-    if (onStatus) onStatus(`Setup error: ${err.message}`);
+    if (onStatus) onStatus("Setup error");
     dialog.showErrorBox(
-      "DataKarkhana Backend Setup Error",
-      `Could not initialize the standalone Python engine:\n\n${err.message}\n\nPlease check your internet connection or install Python 3.10+ manually.`
+      "Easitude setup couldn't finish",
+      "Easitude couldn't download or prepare its engine components.\n\n" +
+        "Please check your internet connection and restart Easitude. The first launch needs internet access once."
     );
     return false;
   }
@@ -202,21 +203,24 @@ async function startPythonBackend(onStatus) {
         DATAKARKHANA_DATA_DIR: appDataDir,
       },
       stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: false,
+      windowsHide: true, // never flash a console window on Windows
       shell: false, // CRITICAL: false prevents Windows cmd.exe from breaking paths with spaces
     });
   } catch (err) {
     console.error("[ELECTRON] Synchronous spawn error:", err);
-    dialog.showErrorBox("Backend Launch Error", `Failed to spawn backend process: ${err.message}`);
+    dialog.showErrorBox(
+      "Easitude couldn't start",
+      "The Easitude engine couldn't be launched. Please restart Easitude, and make sure your antivirus isn't blocking it."
+    );
     return false;
   }
 
   pythonProcess.on("error", (err) => {
     console.error("[ELECTRON] Python backend process error:", err);
-    if (onStatus) onStatus(`Backend error: ${err.message}`);
+    if (onStatus) onStatus("Engine error");
     dialog.showErrorBox(
-      "Backend Startup Failed",
-      `Python backend could not be started (${err.code || err.message}).\nCommand: ${backendEnv.command}\n\nPlease verify that security software has not blocked the Python executable.`
+      "Easitude couldn't start",
+      "The Easitude engine was blocked from starting. Please make sure your antivirus or security software allows Easitude, then restart the app."
     );
     pythonProcess = null;
   });

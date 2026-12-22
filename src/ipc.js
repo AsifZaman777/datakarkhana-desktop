@@ -18,7 +18,7 @@ const fs = require("fs");
 const http = require("http");
 const { BACKEND_PORT, BACKEND_HEALTH_URL } = require("./config");
 const { getLogsDir } = require("./logger");
-const { checkForUpdatesDirectly } = require("./updater");
+const { checkForUpdatesDirectly, getUpdateStatus, installUpdateNow } = require("./updater");
 const { restartBackendProcess } = require("./backend");
 
 /**
@@ -30,6 +30,10 @@ function registerIpcHandlers() {
   ipcMain.handle("app:check-updates", async () => {
     return checkForUpdatesDirectly();
   });
+
+  ipcMain.handle("app:update-status", () => getUpdateStatus());
+
+  ipcMain.handle("app:install-update", () => installUpdateNow());
 
   ipcMain.handle("backend:status", async () => {
     return new Promise((resolve) => {

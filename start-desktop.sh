@@ -3,12 +3,12 @@ set -e
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 echo "========================================================"
-echo "         DATAKARKHANA DESKTOP AUTOMATION ENGINE         "
+echo "         EASITUDE DESKTOP AUTOMATION ENGINE         "
 echo "========================================================"
 
 # Check Python
 if ! command -v python3 &> /dev/null; then
-    echo "ℹ️ Python 3 not detected in PATH. DataKarkhana Desktop will auto-configure a standalone Python engine."
+    echo "ℹ️ Python 3 not detected in PATH. Easitude Desktop will auto-configure a standalone Python engine."
 fi
 
 # Check Node / npm
@@ -28,6 +28,6 @@ fi
 # Just launch Electron — it will spawn Python backend + Next.js frontend dev server,
 # show a splash screen while they initialize, and open the main window when ready.
 
-echo "Launching DataKarkhana Desktop (auto-starts backend + frontend)..."
+echo "Launching Easitude Desktop (auto-starts backend + frontend)..."
 cd "$DIR"
 npm start

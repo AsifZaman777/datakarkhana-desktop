@@ -2,25 +2,29 @@
  * ============================================================================
  * RESPONSIBILITY:
  *   Main process entry point and top-level lifecycle orchestrator.
+ *   - Pins the user-data directory so data from earlier product names is kept.
  *   - Configures Chromium flags prior to application ready state.
  *   - Registers IPC listeners across main and renderer contexts.
- *   - Orchestrates multi-stage boot sequence in initApp() with splash progress:
- *       1. Python engine preparation & dependency setup
- *       2. Backend process spawn and HTTP health readiness verification
- *       3. Frontend target resolution (local dev vs cloud Vercel fallback)
+ *   - Orchestrates the boot sequence in initApp() with friendly splash progress:
+ *       1. Workspace preparation (engine components, first-run setup)
+ *       2. Marketing engine start and readiness verification
+ *       3. Interface resolution
  *       4. Main window presentation and auto-updater initialization
- *   - Hooks into Electron lifecycle events (whenReady, before-quit, will-quit,
- *     window-all-closed, activate) and terminates all child processes cleanly.
+ *   - Hooks into Electron lifecycle events and terminates child processes cleanly.
  *
  * CHANGE HISTORY:
- *   - 2026-10-07: Decomposed monolithic 1,230+ line main.js into modular services
- *                 under src/ (config, logger, updater, splash, mainWindow,
- *                 backend, frontend, ipc). Transformed main.js into a clean orchestrator.
+ *   - 2026-10-07: Decomposed monolithic main.js into modular services under src/.
+ *   - 2026-12-22: Easitude rebrand. Friendly, stack-agnostic splash messaging,
+ *                 legacy user-data pinning, single auto-updater initialization.
  * ============================================================================
  */
 
 const { app, BrowserWindow, dialog, shell } = require("electron");
-const { applyChromeCommandLineSwitches } = require("./src/config");
+const { applyChromeCommandLineSwitches, pinLegacyUserDataDir } = require("./src/config");
+
+// Must run before anything reads app.getPath("userData").
+pinLegacyUserDataDir();
+
 const { getLogFilePath } = require("./src/logger");
 const { setupAutoUpdater } = require("./src/updater");
 const {
@@ -35,12 +39,8 @@ const {
   startPythonBackend,
   cleanupBackendProcess,
   getPythonProcess,
-  getLastBackendStderrLines,
 } = require("./src/backend");
-const {
-  cleanupFrontendProcess,
-  resolveFrontendTarget,
-} = require("./src/frontend");
+const { cleanupFrontendProcess, resolveFrontendTarget } = require("./src/frontend");
 const { registerIpcHandlers } = require("./src/ipc");
 
 // Apply required Chromium flags before app ready
@@ -49,123 +49,148 @@ applyChromeCommandLineSwitches();
 // Register all IPC listeners
 registerIpcHandlers();
 
+// Single-instance lock: a second launch focuses the existing window instead of
+// fighting over the local engine port.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    const win = getMainWindow() || getSplashWindow();
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+  });
+}
+
 function cleanupChildProcesses() {
   cleanupBackendProcess();
   cleanupFrontendProcess();
 }
+
+/**
+ * Translate low-level setup progress into plain language. Nothing about
+ * runtimes, packages or ports is ever shown to the user.
+ */
+function friendlySetupMessage(raw, percent) {
+  const msg = String(raw || "").toLowerCase();
+  const pct = typeof percent === "number" && percent > 0 && percent < 100 ? ` · ${Math.round(percent)}%` : "";
+  if (msg.includes("error") || msg.includes("fail")) return "Setup ran into a problem";
+  if (msg.includes("download")) return `Downloading engine components${pct}`;
+  if (msg.includes("extract")) return "Unpacking engine components";
+  if (msg.includes("install")) return "Installing components (first launch only)";
+  if (msg.includes("detected") || msg.includes("active") || msg.includes("success") || msg.includes("ready"))
+    return "Engine components ready";
+  if (msg.includes("connect")) return "Connecting to update server";
+  return "Preparing your workspace";
+}
+
+let updaterStarted = false;
+function openMainWindow() {
+  createMainWindow({
+    onShow: (win) => {
+      if (updaterStarted) return;
+      updaterStarted = true;
+      setupAutoUpdater(() => getMainWindow() || win);
+    },
+  });
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function initApp() {
   const appDataDir = app.getPath("userData");
   createSplashWindow();
 
   try {
-    // Give the splash window a moment to fully render before we start updating it
-    await new Promise((r) => setTimeout(r, 350));
+    await wait(400);
 
-    // ── Step 1: Python Engine Setup ─────────────────────────
-    updateSplashStep("python", "active", "Checking Python & dependencies...");
-    updateSplashStatus("Checking Python engine and dependencies...");
+    // ── Stage 1: Workspace ─────────────────────────────────
+    updateSplashStep("workspace", "active", "Checking your workspace", 5);
 
     let isBackendHealthy = await checkBackendHealth();
     if (!isBackendHealthy) {
-      const started = await startPythonBackend((msg) => {
-        updateSplashStatus(msg);
-        updateSplashStep("python", "active", msg);
+      const started = await startPythonBackend((msg, percent) => {
+        updateSplashStep("workspace", "active", friendlySetupMessage(msg, percent), percent);
       });
       if (started === false) {
-        updateSplashStep("python", "error", "Failed to start Python engine");
+        updateSplashStep("workspace", "error", "We couldn't prepare the workspace");
         return;
       }
-      updateSplashStep("python", "done", "Python engine ready");
+      updateSplashStep("workspace", "done", "Workspace ready");
 
-      // ── Step 2: Wait for backend to become healthy ────────
-      updateSplashStep("backend", "active", "Starting local API server...");
-      updateSplashStatus("Starting local backend server...");
+      // ── Stage 2: Marketing engine ─────────────────────────
+      updateSplashStep("engine", "active", "Warming up the marketing engine");
 
-      const backendStart = Date.now();
-      let backendTerminated = false;
+      const engineStart = Date.now();
+      const TIMEOUT_MS = 45000;
+      let engineExited = false;
       const logFilePath = getLogFilePath(appDataDir);
 
-      while (Date.now() - backendStart < 45000) {
-        await new Promise((r) => setTimeout(r, 800));
+      while (Date.now() - engineStart < TIMEOUT_MS) {
+        await wait(700);
         isBackendHealthy = await checkBackendHealth();
         if (isBackendHealthy) break;
-
-        // Check if Python process died unexpectedly
         if (!getPythonProcess()) {
-          backendTerminated = true;
+          engineExited = true;
           break;
         }
-
-        const elapsed = Math.round((Date.now() - backendStart) / 1000);
-        updateSplashStep("backend", "active", `Waiting for API server... (${elapsed}s)`);
-        updateSplashStatus(`Starting local backend engine... (${elapsed}s)`);
+        const elapsed = Date.now() - engineStart;
+        const pct = Math.min(95, Math.round((elapsed / 20000) * 100));
+        const hint =
+          elapsed > 15000 ? "Almost there — first start can take a little longer" : "Warming up the marketing engine";
+        updateSplashStep("engine", "active", hint, pct);
       }
 
       if (isBackendHealthy) {
-        updateSplashStep("backend", "done", "API server is healthy ✓");
+        updateSplashStep("engine", "done", "Marketing engine running");
       } else {
         updateSplashStep(
-          "backend",
+          "engine",
           "error",
-          backendTerminated ? "Backend process exited with error" : "Backend did not respond in time"
+          engineExited ? "The marketing engine stopped unexpectedly" : "The marketing engine is taking too long"
         );
-        const lastErrors = getLastBackendStderrLines();
-        const recentErrors =
-          lastErrors.length > 0
-            ? lastErrors.slice(-6).join("\n")
-            : "Python backend process terminated unexpectedly before port 8000 opened.";
-
         const res = dialog.showMessageBoxSync(getSplashWindow() || getMainWindow(), {
           type: "error",
-          title: "Backend Server Startup Error",
-          message: "The local backend server failed to initialize.",
-          detail: `${recentErrors}\n\nFull log file saved at:\n${logFilePath}`,
-          buttons: ["Open Backend Log", "Exit"],
+          title: "Easitude couldn't start",
+          message: "The Easitude marketing engine didn't start.",
+          detail:
+            "Try restarting Easitude. If it keeps happening, make sure your antivirus isn't blocking Easitude, " +
+            "then send the diagnostic log to support.",
+          buttons: ["Open Diagnostic Log", "Exit"],
           defaultId: 0,
+          cancelId: 1,
         });
-
-        if (res === 0) {
-          shell.openPath(logFilePath);
-        }
+        if (res === 0) shell.openPath(logFilePath);
+        app.quit();
         return;
       }
     } else {
-      // Backend was already running
-      updateSplashStep("python", "done", "Python engine already running");
-      updateSplashStep("backend", "done", "API server already healthy ✓");
+      updateSplashStep("workspace", "done", "Workspace ready");
+      updateSplashStep("engine", "done", "Marketing engine running");
     }
 
-    updateSplashStatus("Backend ready ✓  Launching application...");
-
-    // ── Step 3: Frontend UI ───────────────────────────────
-    updateSplashStep("frontend", "active", "Detecting frontend UI...");
-    updateSplashStatus("Connecting to frontend UI...");
-
+    // ── Stage 3: Interface ────────────────────────────────
+    updateSplashStep("interface", "active", "Loading your dashboard");
     await resolveFrontendTarget({ updateSplashStep, updateSplashStatus });
+    updateSplashStep("interface", "done", "Interface ready");
 
-    // ── Step 4: Launch ────────────────────────────────────
-    updateSplashStep("launch", "active", "Opening application window...");
-    updateSplashStatus("Launching application window...");
+    // ── Stage 4: Launch ───────────────────────────────────
+    updateSplashStep("launch", "active", "Opening Easitude");
+    await wait(350);
+    updateSplashStep("launch", "done", "Ready");
+    await wait(450);
 
-    // Small delay to ensure Next.js is fully hydrated
-    await new Promise((r) => setTimeout(r, 500));
-
-    updateSplashStep("launch", "done", "All systems go!");
-    await new Promise((r) => setTimeout(r, 300));
-
-    createMainWindow({
-      onShow: (win) => {
-        setupAutoUpdater(() => win);
-      },
-    });
+    openMainWindow();
   } catch (err) {
     console.error("[ELECTRON] Fatal error during initApp:", err);
-    updateSplashStatus(`Startup error: ${err.message}`);
-    updateSplashStep("launch", "error", err.message);
+    updateSplashStep("launch", "error", "Unexpected startup problem");
     dialog.showErrorBox(
-      "Application Startup Error",
-      `An unexpected error occurred during application initialization:\n\n${err.stack || err.message}`
+      "Easitude couldn't start",
+      "Something unexpected happened while starting Easitude. Please restart the app.\n\n" +
+        "If the problem continues, contact support and include the diagnostic log."
     );
   }
 }
@@ -183,9 +208,11 @@ process.on("SIGTERM", () => {
   process.exit(0);
 });
 
-app.whenReady().then(initApp);
+if (gotLock) app.whenReady().then(initApp);
 
 app.on("window-all-closed", () => {
+  // Splash closing hands over to the main window — don't quit during that gap.
+  if (getSplashWindow()) return;
   cleanupChildProcesses();
   if (process.platform !== "darwin") {
     app.quit();
@@ -193,11 +220,9 @@ app.on("window-all-closed", () => {
 });
 
 app.on("activate", () => {
+  // macOS: the engine is stopped when the last window closes, so re-run the
+  // full boot sequence (it reuses a healthy engine if one is still running).
   if (BrowserWindow.getAllWindows().length === 0) {
-    createMainWindow({
-      onShow: (win) => {
-        setupAutoUpdater(() => win);
-      },
-    });
+    initApp();
   }
 });

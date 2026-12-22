@@ -36,7 +36,7 @@ test("Packaged vs Dev resource filtering and build targets in package.json", () 
   const pkgPath = path.resolve(__dirname, "..", "package.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 
-  assert.equal(pkg.name, "datakhuji");
+  assert.equal(pkg.name, "easitude");
   assert.ok(pkg.version, "Version must be specified");
   assert.equal(pkg.main, "main.js", "Entry point must be main.js");
   assert.ok(pkg.build, "electron-builder configuration must exist");

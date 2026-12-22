@@ -56,12 +56,52 @@ function getFrontendDevUrl() {
 }
 
 /**
+ * Keep existing customers' data after the Easitude rebrand.
+ *
+ * Electron derives the user-data folder from productName. Earlier releases
+ * shipped as "Datakhuji" / "DataKarkhana Desktop", and that folder holds the
+ * local database, messaging sessions, licenses and AI models. If one of those
+ * legacy folders exists and no Easitude folder has been created yet, keep
+ * using the legacy folder so nothing appears lost after updating.
+ *
+ * Must be called before app "ready" and before anything reads userData.
+ */
+function pinLegacyUserDataDir() {
+  try {
+    const fs = require("fs");
+    const appData = app.getPath("appData");
+    const current = app.getPath("userData");
+    const legacyNames = ["Datakhuji", "datakhuji", "DataKarkhana Desktop", "DataKarkhana", "datakarkhana-desktop"];
+
+    const hasData = (dir) => {
+      try {
+        return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
+      } catch {
+        return false;
+      }
+    };
+
+    if (hasData(current)) return current;
+    for (const name of legacyNames) {
+      const dir = path.join(appData, name);
+      if (dir !== current && hasData(dir)) {
+        app.setPath("userData", dir);
+        return dir;
+      }
+    }
+    return current;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Configure Chromium command-line switches to allow local backend communication
  * and prevent site isolation / network blocks.
  */
 function applyChromeCommandLineSwitches() {
   try {
-    const cacheDir = path.join(app.getPath("temp"), "datakarkhana-desktop-cache");
+    const cacheDir = path.join(app.getPath("temp"), "easitude-desktop-cache");
     app.commandLine.appendSwitch("disk-cache-dir", cacheDir);
   } catch {
     // Fallback to default cache path
@@ -87,4 +127,5 @@ module.exports = {
   getFrontendAuthUrl,
   getFrontendDevUrl,
   applyChromeCommandLineSwitches,
+  pinLegacyUserDataDir,
 };

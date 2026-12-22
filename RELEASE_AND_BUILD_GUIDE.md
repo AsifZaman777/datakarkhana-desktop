@@ -1,11 +1,11 @@
-# DataKarkhana Desktop — Cross-Platform Build & Auto-Release Guide
+# Easitude Desktop — Cross-Platform Build & Auto-Release Guide
 **Windows (`.exe`) & macOS (`.dmg`) Automated Publishing with `electron-updater`**
 
 ---
 
 ## 🎯 Architecture Summary: When to Build & When NOT to Build
 
-Before building installers, remember how DataKarkhana is structured:
+Before building installers, remember how Easitude is structured:
 
 | Update Type | What was changed | Do you need to build `.exe` / `.dmg`? | How it updates |
 | :--- | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ Before building installers, remember how DataKarkhana is structured:
 
 1. Open [GitHub Settings ➔ Developer Settings ➔ Personal access tokens (classic)](https://github.com/settings/tokens).
 2. Click **Generate new token (classic)**.
-3. Name it: `DataKarkhana Desktop Release Token`.
+3. Name it: `Easitude Desktop Release Token`.
 4. Check the **`repo`** scope (Full control of private and public repositories).
 5. Click **Generate token** and copy the token (starts with `ghp_...`).
 6. Save it somewhere safe.
@@ -73,9 +73,9 @@ Run this on your **Windows PC**:
    ```
 
 ### What this produces and uploads to GitHub:
-- `DataKarkhana Desktop Setup 2.0.x.exe` (NSIS Installer)
-- `DataKarkhana Desktop Setup 2.0.x.exe.blockmap` (Differential download index)
-- `DataKarkhana Desktop 2.0.x.exe` (Standalone Portable app)
+- `Easitude Desktop Setup 2.0.x.exe` (NSIS Installer)
+- `Easitude Desktop Setup 2.0.x.exe.blockmap` (Differential download index)
+- `Easitude Desktop 2.0.x.exe` (Standalone Portable app)
 - `latest.yml` (Windows auto-updater manifest)
 
 ---
@@ -112,8 +112,8 @@ Run this on your **MacBook**:
    ```
 
 ### What this produces and uploads to GitHub:
-- `DataKarkhana Desktop-2.0.x.dmg` (The drag-to-Applications installer)
-- `DataKarkhana Desktop-2.0.x-mac.zip` (Required by Mac auto-updater)
+- `Easitude Desktop-2.0.x.dmg` (The drag-to-Applications installer)
+- `Easitude Desktop-2.0.x-mac.zip` (Required by Mac auto-updater)
 - `latest-mac.yml` (macOS auto-updater manifest)
 
 ---
@@ -124,12 +124,12 @@ Because both builds use the same `version` (e.g., `2.0.3`), `electron-builder` w
 
 ```
 GitHub Release: v2.0.3
-├── DataKarkhana Desktop Setup 2.0.3.exe       <-- Windows Installer
-├── DataKarkhana Desktop Setup 2.0.3.exe.blockmap
-├── DataKarkhana Desktop 2.0.3.exe             <-- Windows Portable
+├── Easitude Desktop Setup 2.0.3.exe       <-- Windows Installer
+├── Easitude Desktop Setup 2.0.3.exe.blockmap
+├── Easitude Desktop 2.0.3.exe             <-- Windows Portable
 ├── latest.yml                                 <-- Windows Auto-Update Config
-├── DataKarkhana Desktop-2.0.3.dmg             <-- macOS Installer
-├── DataKarkhana Desktop-2.0.3-mac.zip         <-- macOS Auto-Update Archive
+├── Easitude Desktop-2.0.3.dmg             <-- macOS Installer
+├── Easitude Desktop-2.0.3-mac.zip         <-- macOS Auto-Update Archive
 └── latest-mac.yml                             <-- macOS Auto-Update Config
 ```
 
@@ -154,10 +154,10 @@ Once customers have installed version `2.0.2` or later:
 If you don't have an Apple Developer Account ($99/year) to sign macOS binaries, macOS Gatekeeper may show a warning when opening the `.app` or `.dmg`.
 
 **How customers bypass this:**
-- **Easy Method**: Right-click (or Control-click) `DataKarkhana Desktop.app` in `/Applications` and click **Open**, then click **Open** again in the confirmation dialog.
+- **Easy Method**: Right-click (or Control-click) `Easitude Desktop.app` in `/Applications` and click **Open**, then click **Open** again in the confirmation dialog.
 - **Terminal 1-Liner**:
   ```bash
-  xattr -cr "/Applications/DataKarkhana Desktop.app"
+  xattr -cr "/Applications/Easitude Desktop.app"
   ```
 
 ### 2. Windows: "A required privilege is not held by the client" (winCodeSign symlink error)
@@ -168,8 +168,42 @@ If Windows fails extracting `winCodeSign.7z` due to symlink permissions:
 
 ### 3. Port 8000 Conflict During Local Development
 If you need to test the backend locally using `uvicorn main:app --reload`:
-- Make sure the packaged **DataKarkhana Desktop** app is closed.
+- Make sure the packaged **Easitude Desktop** app is closed.
 - If port 8000 is still held, kill the orphan process in PowerShell:
   ```powershell
   Get-Process -Id (Get-NetTCPConnection -LocalPort 8000).OwningProcess | Stop-Process -Force
   ```
+
+---
+
+## Instant release & price visibility (added 2026-12-22)
+
+### How a new release reaches users without a refresh
+1. **Desktop app** checks GitHub Releases on startup, every 30 minutes, and whenever the window regains focus (at most every 10 minutes). It downloads in the background and shows a live banner in the dashboard ("Downloading update… 42%" → "Restart & update").
+2. **Website** (`/api/desktop-release`) caches the latest release for 60 seconds. Open pages re-poll every 60 seconds and on tab focus, so the version number and download links update without a reload.
+3. **Instant mode (recommended):** add a GitHub webhook so the website cache expires the moment you publish:
+   - Repo → Settings → Webhooks → Add webhook
+   - Payload URL: `https://<your-site>/api/revalidate`
+   - Content type: `application/json`
+   - Secret: the same value as `GITHUB_WEBHOOK_SECRET` on Vercel
+   - Events: **Releases** only
+
+### Website environment variables (Vercel)
+| Variable | Purpose |
+| --- | --- |
+| `GITHUB_WEBHOOK_SECRET` | Verifies GitHub release webhooks |
+| `REVALIDATE_SECRET` | Lets the backend expire the pricing cache after admin changes |
+| `GITHUB_TOKEN` (optional) | Read-only token to avoid GitHub's unauthenticated rate limit |
+| `DESKTOP_RELEASE_REPO` (optional) | Override the release repo (default `AsifZaman777/datakarkhana-desktop`) |
+
+### Backend environment variables (Render)
+| Variable | Purpose |
+| --- | --- |
+| `FRONTEND_REVALIDATE_URL` | `https://<your-site>/api/revalidate` |
+| `REVALIDATE_SECRET` | Same value as on Vercel |
+
+With these set, saving packages or payment gateways in the admin panel updates the public prices immediately.
+
+### Rebrand notes (Easitude)
+- `productName` is now **Easitude** (installer `Easitude-Setup-<version>.exe`). `appId` (`com.datakarkhana.desktop`) and the release repo are unchanged on purpose: changing either would break in-place upgrades and auto-update for existing customers.
+- Existing customers keep their data: on first launch the app keeps using the old `Datakhuji` user-data folder if it exists.

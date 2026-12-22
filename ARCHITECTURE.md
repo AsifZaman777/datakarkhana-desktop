@@ -1,4 +1,4 @@
-# DataKarkhana / MarketingOstad — System Architecture Guide
+# Easitude — System Architecture Guide
 
 > **Document Version:** 2.0  
 > **Last Updated:** September 2026  
@@ -8,7 +8,7 @@
 
 ## 📌 1. High-Level Architecture Overview
 
-DataKarkhana combines a **central cloud control plane** (for user management, credit balances, license keys, and public datasets) with a **local client automation engine** (for Google Maps web scraping and WhatsApp campaigns).
+Easitude combines a **central cloud control plane** (for user management, credit balances, license keys, and public datasets) with a **local client automation engine** (for Google Maps web scraping and WhatsApp campaigns).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -155,7 +155,7 @@ Personal-projects/datakarkhana/
 
 ## ⚡ 5. Desktop Startup Lifecycle (Zero User Manual Work)
 
-When a customer double-clicks **`DataKarkhana Desktop.exe`** (or `.app`):
+When a customer double-clicks **`Easitude Desktop.exe`** (or `.app`):
 
 ```
 User Double-Clicks Desktop Icon
@@ -199,7 +199,7 @@ Chromium categorizes network endpoints into three IP address spaces:
 3. **Local Space**: Loopback interfaces (`127.0.0.1`, `localhost`, `::1`).
 
 ### ⚠️ The Hybrid Desktop Challenge
-DataKarkhana uses a **Hybrid Desktop Architecture**:
+Easitude uses a **Hybrid Desktop Architecture**:
 - **Frontend UI:** Hosted on high-speed Vercel CDN (`https://datakarkhana-frontend.vercel.app`) for instant zero-reinstall updates.
 - **Backend Automation Engine:** Runs locally on the customer's PC (`http://127.0.0.1:8000`) for residential IP scraping and WhatsApp automation.
 
@@ -259,7 +259,7 @@ By default in Python's Starlette / FastAPI framework:
   ```
 - Because of this `400 Bad Request`, the browser cancels the request before it reaches Python route handlers.
 
-### 🛠️ The Complete Two-Tier Fix in DataKarkhana
+### 🛠️ The Complete Two-Tier Fix in Easitude
 
 #### Tier 1: Backend FastAPI Configuration (`datakarkhana-backend/main.py`)
 Both `CORSMiddleware` and explicit response middleware must enable PNA:
