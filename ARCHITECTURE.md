@@ -140,13 +140,30 @@ Personal-projects/datakarkhana/
 │   ├── src/lib/desktop.ts      # Desktop detection hooks (isDesktopApp)
 │   └── src/lib/hooks/          # useConnectionStatus real-time health hook
 │
-├── datakarkhana-backend/        # FastAPI / Python Local Automation Engine
-│   ├── main.py                 # API endpoints + Chromium PNA middleware
-│   ├── database.py             # Dual-engine DB (PostgreSQL + SQLite fallback)
-│   ├── scraper.py              # Selenium Google Maps scraper engine
-│   ├── senders.py              # Selenium WhatsApp Web campaign engine
-│   ├── license_service.py      # HMAC-SHA256 production license validation
-│   └── config.py               # Application configuration & regional datasets
+├── datakarkhana-backend/        # FastAPI / Python backend: the cloud API and the local engine
+│   ├── main.py                 # Entrypoint (uvicorn main:app), PNA/CORS middleware, re-exports
+│   ├── manage_db.py            # Database commands: status, use, migrate, pull, dump, restore
+│   ├── core/                   # Needed by everything else
+│   │   ├── config.py           # Reads .env; settings, regions & categories
+│   │   ├── constants.py        # Path tokens (uploads, scrape_results, logs) & server uptime
+│   │   ├── security.py         # JWT tokens & password hashing
+│   │   ├── secret_box.py       # Encryption of stored API keys
+│   │   ├── license_service.py  # HMAC-SHA256 production license validation
+│   │   └── dependencies.py     # Auth dependencies (get_current_user, get_admin_user, plan checks)
+│   ├── database/               # Use as: from database import get_db
+│   │   ├── connection.py       # Picks and opens the database (local, cloud or SQLite)
+│   │   └── migrations.py       # Numbered schema changes
+│   ├── routers/                # API routes, one file per area
+│   ├── schemas/                # Pydantic request models
+│   ├── services/               # Business logic (email, datasets, credits, replies, storage)
+│   │   ├── whatsapp_sender.py          # WhatsApp Web campaign engine
+│   │   ├── whatsapp_session_manager.py # Background WhatsApp session
+│   │   └── supabase_storage.py         # Dataset files in Supabase Storage
+│   ├── scrapers/               # Browser automation
+│   │   ├── engine.py           # Chrome/Edge drivers, live view, job control, Google Maps scraper
+│   │   └── daraz, generic e-commerce and review scrapers, on base_scraper.py
+│   ├── scripts/                # Run by hand: generate_license.py, build-standalone.py
+│   └── tests/                  # python -m unittest discover -s tests -t .
 │
 └── datakarkhana-desktop/        # Electron Desktop Packaging & Runner
     ├── main.js                 # Auto-process spawner (Python backend + UI)

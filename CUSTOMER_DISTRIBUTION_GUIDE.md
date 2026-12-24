@@ -84,7 +84,7 @@ You can also generate keys directly from terminal:
 
 ```bash
 cd datakarkhana-backend
-python3 generate_license.py --customer "Customer Name" --days 30
+python3 scripts/generate_license.py --customer "Customer Name" --days 30
 ```
 
 This prints the formatted Production Key and Full Token.
