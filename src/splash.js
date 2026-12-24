@@ -28,7 +28,7 @@ const STAGES = [
   { id: "workspace", label: "Preparing workspace", weight: 35 },
   { id: "engine", label: "Starting marketing engine", weight: 40 },
   { id: "interface", label: "Loading interface", weight: 20 },
-  { id: "launch", label: "Opening Easitude", weight: 5 },
+  { id: "launch", label: "Opening orchastic", weight: 5 },
 ];
 
 const TIPS = [
@@ -59,7 +59,7 @@ function buildSplashHtml(appVersion) {
       <li class="stage" id="stage-${s.id}">
         <span class="stage-icon"><span class="num">${i + 1}</span></span>
         <span class="stage-label">${s.label}</span>
-      </li>`
+      </li>`,
   ).join("");
 
   return `<!DOCTYPE html>
@@ -67,7 +67,7 @@ function buildSplashHtml(appVersion) {
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
-<title>Easitude</title>
+<title>orchastic</title>
 <style>
   :root {
     --bg: #0a0f1c; --panel: #0f1626; --line: rgba(255,255,255,0.07);
@@ -187,7 +187,7 @@ function buildSplashHtml(appVersion) {
       <div class="brand">
         <div class="mark" aria-hidden="true">E</div>
         <div>
-          <div class="name">Easitude</div>
+          <div class="name">orchastic</div>
           <div class="tag">Growth on autopilot · v${appVersion}</div>
         </div>
       </div>
@@ -336,7 +336,7 @@ function createSplashWindow() {
     backgroundColor: "#00000000",
     show: false,
     center: true,
-    title: "Easitude",
+    title: "orchastic",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "splash-preload.js"),
@@ -354,7 +354,9 @@ function createSplashWindow() {
   });
 
   const html = buildSplashHtml(app.getVersion());
-  splashWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+  splashWindow.loadURL(
+    `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
+  );
   return splashWindow;
 }
 
@@ -366,7 +368,9 @@ function runInSplash(js) {
 
 /** Update the friendly detail line under the headline. */
 function updateSplashStatus(text) {
-  runInSplash(`typeof setStatus === 'function' && setStatus(${JSON.stringify(text ?? "")});`);
+  runInSplash(
+    `typeof setStatus === 'function' && setStatus(${JSON.stringify(text ?? "")});`,
+  );
 }
 
 /**
@@ -379,8 +383,8 @@ function updateSplashStatus(text) {
 function updateSplashStep(stageId, state, detail, percent) {
   runInSplash(
     `typeof setStage === 'function' && setStage(${JSON.stringify(stageId)}, ${JSON.stringify(state)}, ${JSON.stringify(
-      detail ?? null
-    )}, ${typeof percent === "number" ? percent : "undefined"});`
+      detail ?? null,
+    )}, ${typeof percent === "number" ? percent : "undefined"});`,
   );
 }
 

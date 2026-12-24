@@ -38,7 +38,7 @@ function createMainWindow({ onShow } = {}) {
     height: 900,
     minWidth: 1080,
     minHeight: 700,
-    title: `Easitude Desktop v${appVersion}`,
+    title: `orchastic Desktop v${appVersion}`,
     backgroundColor: "#070b14",
     icon: ICON_PATH,
     show: false,
@@ -56,9 +56,9 @@ function createMainWindow({ onShow } = {}) {
     event.preventDefault();
     const ver = app.getVersion();
     if (title && !title.includes(`v${ver}`)) {
-      mainWindow.setTitle(`${title} — Easitude Desktop v${ver}`);
+      mainWindow.setTitle(`${title} — orchastic Desktop v${ver}`);
     } else {
-      mainWindow.setTitle(`Easitude Desktop v${ver}`);
+      mainWindow.setTitle(`orchastic Desktop v${ver}`);
     }
   });
 
@@ -119,11 +119,16 @@ function createMainWindow({ onShow } = {}) {
     safeCloseSplash();
   });
 
-  mainWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription, validatedURL) => {
-    console.warn(`[ELECTRON] Failed to load ${validatedURL}: ${errorDescription} (${errorCode})`);
-    clearTimeout(splashSafetyTimer);
-    safeCloseSplash();
-  });
+  mainWindow.webContents.on(
+    "did-fail-load",
+    (event, errorCode, errorDescription, validatedURL) => {
+      console.warn(
+        `[ELECTRON] Failed to load ${validatedURL}: ${errorDescription} (${errorCode})`,
+      );
+      clearTimeout(splashSafetyTimer);
+      safeCloseSplash();
+    },
+  );
 
   mainWindow.on("closed", () => {
     mainWindow = null;

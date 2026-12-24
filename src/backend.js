@@ -22,7 +22,11 @@ const { spawn, execSync } = require("child_process");
 const http = require("http");
 const { ensureBackendEnvironment } = require("../setup-dependencies");
 const { BACKEND_PORT, BACKEND_HEALTH_URL, APP_ROOT } = require("./config");
-const { getBackendLogStream, writeBackendLog, getDateTag } = require("./logger");
+const {
+  getBackendLogStream,
+  writeBackendLog,
+  getDateTag,
+} = require("./logger");
 
 let pythonProcess = null;
 let lastBackendStderrLines = [];
@@ -38,7 +42,10 @@ function checkBackendHealth() {
       res.on("end", () => {
         try {
           const json = JSON.parse(body);
-          resolve(json.status === "healthy" && (!json.database || json.database === "ok"));
+          resolve(
+            json.status === "healthy" &&
+              (!json.database || json.database === "ok"),
+          );
         } catch {
           resolve(true);
         }
@@ -91,7 +98,13 @@ function killOrphanOnPort(port) {
         const localAddr = parts[1] || "";
         if (!localAddr.endsWith(`:${port}`)) continue;
         const pid = parts[parts.length - 1];
-        if (pid && !isNaN(pid) && Number(pid) > 0 && Number(pid) !== process.pid && !killedPids.has(pid)) {
+        if (
+          pid &&
+          !isNaN(pid) &&
+          Number(pid) > 0 &&
+          Number(pid) !== process.pid &&
+          !killedPids.has(pid)
+        ) {
           killedPids.add(pid);
           try {
             execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" });
@@ -134,7 +147,9 @@ async function startPythonBackend(onStatus) {
   if (pythonProcess) {
     const alreadyHealthy = await checkBackendHealth();
     if (alreadyHealthy) {
-      console.log(`[ELECTRON] Backend is already running and healthy on port ${BACKEND_PORT}`);
+      console.log(
+        `[ELECTRON] Backend is already running and healthy on port ${BACKEND_PORT}`,
+      );
       if (onStatus) onStatus("Local backend engine active ✓", 100);
       return true;
     }
@@ -150,14 +165,17 @@ async function startPythonBackend(onStatus) {
 
   let backendEnv;
   try {
-    backendEnv = await ensureBackendEnvironment({ backendDir, appDataDir }, onStatus);
+    backendEnv = await ensureBackendEnvironment(
+      { backendDir, appDataDir },
+      onStatus,
+    );
   } catch (err) {
     console.error("[ELECTRON] Failed to prepare backend environment:", err);
     if (onStatus) onStatus("Setup error");
     dialog.showErrorBox(
-      "Easitude setup couldn't finish",
-      "Easitude couldn't download or prepare its engine components.\n\n" +
-        "Please check your internet connection and restart Easitude. The first launch needs internet access once."
+      "orchastic setup couldn't finish",
+      "orchastic couldn't download or prepare its engine components.\n\n" +
+        "Please check your internet connection and restart orchastic. The first launch needs internet access once.",
     );
     return false;
   }
@@ -170,7 +188,15 @@ async function startPythonBackend(onStatus) {
   const spawnCmd = backendEnv.command;
   const spawnArgs = isBinary
     ? ["--port", String(BACKEND_PORT)]
-    : ["-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", String(BACKEND_PORT)];
+    : [
+        "-m",
+        "uvicorn",
+        "main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        String(BACKEND_PORT),
+      ];
 
   try {
     // ── macOS PATH fix ──────────────────────────────────────────────────────
@@ -188,10 +214,16 @@ async function startPythonBackend(onStatus) {
             path.join(process.env.HOME || "", ".local", "bin"), // pip --user installs
           ]
         : [];
-    const augmentedPath = [...macExtraPaths, process.env.PATH || ""].filter(Boolean).join(path.delimiter);
+    const augmentedPath = [...macExtraPaths, process.env.PATH || ""]
+      .filter(Boolean)
+      .join(path.delimiter);
 
-    console.log(`[ELECTRON] Launching backend: ${spawnCmd} ${spawnArgs.join(" ")} (cwd: ${backendDir})`);
-    console.log(`[ELECTRON] Effective PATH: ${augmentedPath.substring(0, 200)}...`);
+    console.log(
+      `[ELECTRON] Launching backend: ${spawnCmd} ${spawnArgs.join(" ")} (cwd: ${backendDir})`,
+    );
+    console.log(
+      `[ELECTRON] Effective PATH: ${augmentedPath.substring(0, 200)}...`,
+    );
     pythonProcess = spawn(spawnCmd, spawnArgs, {
       cwd: backendDir,
       env: {
@@ -209,8 +241,8 @@ async function startPythonBackend(onStatus) {
   } catch (err) {
     console.error("[ELECTRON] Synchronous spawn error:", err);
     dialog.showErrorBox(
-      "Easitude couldn't start",
-      "The Easitude engine couldn't be launched. Please restart Easitude, and make sure your antivirus isn't blocking it."
+      "orchastic couldn't start",
+      "The orchastic engine couldn't be launched. Please restart orchastic, and make sure your antivirus isn't blocking it.",
     );
     return false;
   }
@@ -219,8 +251,8 @@ async function startPythonBackend(onStatus) {
     console.error("[ELECTRON] Python backend process error:", err);
     if (onStatus) onStatus("Engine error");
     dialog.showErrorBox(
-      "Easitude couldn't start",
-      "The Easitude engine was blocked from starting. Please make sure your antivirus or security software allows Easitude, then restart the app."
+      "orchastic couldn't start",
+      "The orchastic engine was blocked from starting. Please make sure your antivirus or security software allows orchastic, then restart the app.",
     );
     pythonProcess = null;
   });
@@ -241,9 +273,16 @@ async function startPythonBackend(onStatus) {
 
   pythonProcess.on("close", (code) => {
     console.log(`[ELECTRON] Python backend process exited with code ${code}`);
-    writeBackendLog(appDataDir, "ELECTRON", `Python backend process exited with code ${code}`);
+    writeBackendLog(
+      appDataDir,
+      "ELECTRON",
+      `Python backend process exited with code ${code}`,
+    );
     if (code !== 0 && code !== null) {
-      console.error("[ELECTRON] Last backend error messages:", lastBackendStderrLines.join("\n"));
+      console.error(
+        "[ELECTRON] Last backend error messages:",
+        lastBackendStderrLines.join("\n"),
+      );
     }
     pythonProcess = null;
   });
@@ -252,7 +291,10 @@ async function startPythonBackend(onStatus) {
 }
 
 async function restartBackendProcess() {
-  console.log("[ELECTRON] Manual backend restart triggered — killing orphan on port", BACKEND_PORT);
+  console.log(
+    "[ELECTRON] Manual backend restart triggered — killing orphan on port",
+    BACKEND_PORT,
+  );
   // Kill any existing managed process first
   if (pythonProcess) {
     try {
@@ -271,7 +313,9 @@ async function restartBackendProcess() {
 
   // Wait until the server is actually accepting HTTP requests
   const ready = await waitForBackendReady(40000);
-  console.log(`[ELECTRON] Backend restart ${ready ? "succeeded" : "timed out (40 s)"}`);
+  console.log(
+    `[ELECTRON] Backend restart ${ready ? "succeeded" : "timed out (40 s)"}`,
+  );
   return { success: ready };
 }
 
@@ -280,7 +324,9 @@ function cleanupBackendProcess() {
     console.log("[ELECTRON] Terminating Python backend subprocess...");
     try {
       if (process.platform === "win32") {
-        execSync(`taskkill /pid ${pythonProcess.pid} /T /F`, { stdio: "ignore" });
+        execSync(`taskkill /pid ${pythonProcess.pid} /T /F`, {
+          stdio: "ignore",
+        });
       } else {
         pythonProcess.kill("SIGTERM");
       }

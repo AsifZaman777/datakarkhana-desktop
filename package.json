@@ -1,7 +1,7 @@
 {
-  "name": "easitude",
+  "name": "orchastic",
   "version": "2.3.9",
-  "description": "Easitude Desktop App",
+  "description": "orchastic Desktop — Business, beautifully orchestrated.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -18,9 +18,9 @@
     "selenium",
     "scraper",
     "marketing",
-    "easitude"
+    "orchastic"
   ],
-  "author": "Easitude",
+  "author": "orchastic",
   "license": "Commercial",
   "dependencies": {
     "electron-updater": "^6.8.9"
@@ -31,8 +31,8 @@
   },
   "build": {
     "appId": "com.datakarkhana.desktop",
-    "productName": "Easitude",
-    "copyright": "Copyright © 2026 Easitude",
+    "productName": "orchastic",
+    "copyright": "Copyright © 2026 orchastic",
     "publish": [
       {
         "provider": "github",
@@ -106,9 +106,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Easitude",
+      "shortcutName": "orchastic",
       "differentialPackage": true,
-      "artifactName": "Easitude-Setup-${version}.${ext}"
+      "artifactName": "orchastic-Setup-${version}.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",

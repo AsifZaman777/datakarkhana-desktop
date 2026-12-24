@@ -61,11 +61,14 @@ function getBackendLogStream(appDataDir) {
     if (!fs.existsSync(logsDir)) fs.mkdirSync(logsDir, { recursive: true });
 
     const logFile = path.join(logsDir, `backend-${today}.log`);
-    _currentLogStream = fs.createWriteStream(logFile, { flags: "a", encoding: "utf8" });
+    _currentLogStream = fs.createWriteStream(logFile, {
+      flags: "a",
+      encoding: "utf8",
+    });
     _currentLogDate = today;
 
     // Write a session-start banner so each app launch is clearly visible in the file
-    const banner = `\n${"-".repeat(80)}\n[${_getTimestamp()}] [SESSION START] Easitude Desktop Backend\n${"-".repeat(80)}\n`;
+    const banner = `\n${"-".repeat(80)}\n[${_getTimestamp()}] [SESSION START] orchastic Desktop Backend\n${"-".repeat(80)}\n`;
     _currentLogStream.write(banner);
   } catch (err) {
     console.warn("[LOGGER] Could not open backend log file:", err.message);

@@ -20,7 +20,10 @@
  */
 
 const { app, BrowserWindow, dialog, shell } = require("electron");
-const { applyChromeCommandLineSwitches, pinLegacyUserDataDir } = require("./src/config");
+const {
+  applyChromeCommandLineSwitches,
+  pinLegacyUserDataDir,
+} = require("./src/config");
 
 // Must run before anything reads app.getPath("userData").
 pinLegacyUserDataDir();
@@ -40,7 +43,10 @@ const {
   cleanupBackendProcess,
   getPythonProcess,
 } = require("./src/backend");
-const { cleanupFrontendProcess, resolveFrontendTarget } = require("./src/frontend");
+const {
+  cleanupFrontendProcess,
+  resolveFrontendTarget,
+} = require("./src/frontend");
 const { registerIpcHandlers } = require("./src/ipc");
 
 // Apply required Chromium flags before app ready
@@ -76,12 +82,22 @@ function cleanupChildProcesses() {
  */
 function friendlySetupMessage(raw, percent) {
   const msg = String(raw || "").toLowerCase();
-  const pct = typeof percent === "number" && percent > 0 && percent < 100 ? ` · ${Math.round(percent)}%` : "";
-  if (msg.includes("error") || msg.includes("fail")) return "Setup ran into a problem";
+  const pct =
+    typeof percent === "number" && percent > 0 && percent < 100
+      ? ` · ${Math.round(percent)}%`
+      : "";
+  if (msg.includes("error") || msg.includes("fail"))
+    return "Setup ran into a problem";
   if (msg.includes("download")) return `Downloading engine components${pct}`;
   if (msg.includes("extract")) return "Unpacking engine components";
-  if (msg.includes("install")) return "Installing components (first launch only)";
-  if (msg.includes("detected") || msg.includes("active") || msg.includes("success") || msg.includes("ready"))
+  if (msg.includes("install"))
+    return "Installing components (first launch only)";
+  if (
+    msg.includes("detected") ||
+    msg.includes("active") ||
+    msg.includes("success") ||
+    msg.includes("ready")
+  )
     return "Engine components ready";
   if (msg.includes("connect")) return "Connecting to update server";
   return "Preparing your workspace";
@@ -113,10 +129,19 @@ async function initApp() {
     let isBackendHealthy = await checkBackendHealth();
     if (!isBackendHealthy) {
       const started = await startPythonBackend((msg, percent) => {
-        updateSplashStep("workspace", "active", friendlySetupMessage(msg, percent), percent);
+        updateSplashStep(
+          "workspace",
+          "active",
+          friendlySetupMessage(msg, percent),
+          percent,
+        );
       });
       if (started === false) {
-        updateSplashStep("workspace", "error", "We couldn't prepare the workspace");
+        updateSplashStep(
+          "workspace",
+          "error",
+          "We couldn't prepare the workspace",
+        );
         return;
       }
       updateSplashStep("workspace", "done", "Workspace ready");
@@ -140,7 +165,9 @@ async function initApp() {
         const elapsed = Date.now() - engineStart;
         const pct = Math.min(95, Math.round((elapsed / 20000) * 100));
         const hint =
-          elapsed > 15000 ? "Almost there — first start can take a little longer" : "Warming up the marketing engine";
+          elapsed > 15000
+            ? "Almost there — first start can take a little longer"
+            : "Warming up the marketing engine";
         updateSplashStep("engine", "active", hint, pct);
       }
 
@@ -150,19 +177,24 @@ async function initApp() {
         updateSplashStep(
           "engine",
           "error",
-          engineExited ? "The marketing engine stopped unexpectedly" : "The marketing engine is taking too long"
+          engineExited
+            ? "The marketing engine stopped unexpectedly"
+            : "The marketing engine is taking too long",
         );
-        const res = dialog.showMessageBoxSync(getSplashWindow() || getMainWindow(), {
-          type: "error",
-          title: "Easitude couldn't start",
-          message: "The Easitude marketing engine didn't start.",
-          detail:
-            "Try restarting Easitude. If it keeps happening, make sure your antivirus isn't blocking Easitude, " +
-            "then send the diagnostic log to support.",
-          buttons: ["Open Diagnostic Log", "Exit"],
-          defaultId: 0,
-          cancelId: 1,
-        });
+        const res = dialog.showMessageBoxSync(
+          getSplashWindow() || getMainWindow(),
+          {
+            type: "error",
+            title: "orchastic couldn't start",
+            message: "The orchastic marketing engine didn't start.",
+            detail:
+              "Try restarting orchastic. If it keeps happening, make sure your antivirus isn't blocking orchastic, " +
+              "then send the diagnostic log to support.",
+            buttons: ["Open Diagnostic Log", "Exit"],
+            defaultId: 0,
+            cancelId: 1,
+          },
+        );
         if (res === 0) shell.openPath(logFilePath);
         app.quit();
         return;
@@ -178,7 +210,7 @@ async function initApp() {
     updateSplashStep("interface", "done", "Interface ready");
 
     // ── Stage 4: Launch ───────────────────────────────────
-    updateSplashStep("launch", "active", "Opening Easitude");
+    updateSplashStep("launch", "active", "Opening orchastic");
     await wait(350);
     updateSplashStep("launch", "done", "Ready");
     await wait(450);
@@ -188,9 +220,9 @@ async function initApp() {
     console.error("[ELECTRON] Fatal error during initApp:", err);
     updateSplashStep("launch", "error", "Unexpected startup problem");
     dialog.showErrorBox(
-      "Easitude couldn't start",
-      "Something unexpected happened while starting Easitude. Please restart the app.\n\n" +
-        "If the problem continues, contact support and include the diagnostic log."
+      "orchastic couldn't start",
+      "Something unexpected happened while starting orchastic. Please restart the app.\n\n" +
+        "If the problem continues, contact support and include the diagnostic log.",
     );
   }
 }

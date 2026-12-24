@@ -56,13 +56,14 @@ function getFrontendDevUrl() {
 }
 
 /**
- * Keep existing customers' data after the Easitude rebrand.
+ * Keep existing customers' data across rebrands.
  *
  * Electron derives the user-data folder from productName. Earlier releases
- * shipped as "Datakhuji" / "DataKarkhana Desktop", and that folder holds the
- * local database, messaging sessions, licenses and AI models. If one of those
- * legacy folders exists and no Easitude folder has been created yet, keep
- * using the legacy folder so nothing appears lost after updating.
+ * shipped as "Easitude", "Datakhuji" and "DataKarkhana Desktop", and that
+ * folder holds the local database, messaging sessions, licenses and AI models.
+ * If one of those legacy folders exists and no orchastic folder has been
+ * created yet, keep using the legacy folder so nothing appears lost after
+ * updating. Most recent name first.
  *
  * Must be called before app "ready" and before anything reads userData.
  */
@@ -71,7 +72,15 @@ function pinLegacyUserDataDir() {
     const fs = require("fs");
     const appData = app.getPath("appData");
     const current = app.getPath("userData");
-    const legacyNames = ["Datakhuji", "datakhuji", "DataKarkhana Desktop", "DataKarkhana", "datakarkhana-desktop"];
+    const legacyNames = [
+      "Easitude",
+      "easitude",
+      "Datakhuji",
+      "datakhuji",
+      "DataKarkhana Desktop",
+      "DataKarkhana",
+      "datakarkhana-desktop",
+    ];
 
     const hasData = (dir) => {
       try {
@@ -101,7 +110,7 @@ function pinLegacyUserDataDir() {
  */
 function applyChromeCommandLineSwitches() {
   try {
-    const cacheDir = path.join(app.getPath("temp"), "easitude-desktop-cache");
+    const cacheDir = path.join(app.getPath("temp"), "orchastic-desktop-cache");
     app.commandLine.appendSwitch("disk-cache-dir", cacheDir);
   } catch {
     // Fallback to default cache path
@@ -109,7 +118,10 @@ function applyChromeCommandLineSwitches() {
   app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
   app.commandLine.appendSwitch("disable-site-isolation-trials");
   app.commandLine.appendSwitch("allow-running-insecure-content");
-  app.commandLine.appendSwitch("disable-features", "BlockInsecurePrivateNetworkRequests");
+  app.commandLine.appendSwitch(
+    "disable-features",
+    "BlockInsecurePrivateNetworkRequests",
+  );
   app.commandLine.appendSwitch("disable-web-security");
 }
 

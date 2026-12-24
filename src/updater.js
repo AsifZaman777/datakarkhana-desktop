@@ -37,7 +37,12 @@ function safeCheck(reason) {
   console.log(`[AUTO-UPDATER] Checking for updates (${reason})...`);
   autoUpdater
     .checkForUpdates()
-    .catch((err) => console.log(`[AUTO-UPDATER] ${reason} check failed (safe to ignore):`, err.message))
+    .catch((err) =>
+      console.log(
+        `[AUTO-UPDATER] ${reason} check failed (safe to ignore):`,
+        err.message,
+      ),
+    )
     .finally(() => {
       checking = false;
     });
@@ -49,7 +54,9 @@ function safeCheck(reason) {
  */
 function setupAutoUpdater(getMainWindow) {
   if (!app.isPackaged) {
-    console.log("[AUTO-UPDATER] Development mode detected — auto-updates disabled.");
+    console.log(
+      "[AUTO-UPDATER] Development mode detected — auto-updates disabled.",
+    );
     return;
   }
   if (initialized) return;
@@ -57,7 +64,9 @@ function setupAutoUpdater(getMainWindow) {
 
   const currentVersion = app.getVersion();
   lastStatus = { state: "idle", currentVersion };
-  console.log(`[AUTO-UPDATER] Update watcher started for Easitude v${currentVersion}`);
+  console.log(
+    `[AUTO-UPDATER] Update watcher started for orchastic v${currentVersion}`,
+  );
 
   const win = () => {
     const w = getMainWindow ? getMainWindow() : null;
@@ -81,7 +90,8 @@ function setupAutoUpdater(getMainWindow) {
   const w = win();
   if (w) {
     w.webContents.on("did-finish-load", () => {
-      if (lastStatus.state !== "idle") w.webContents.send("app:update-status", lastStatus);
+      if (lastStatus.state !== "idle")
+        w.webContents.send("app:update-status", lastStatus);
     });
   }
 
@@ -118,30 +128,40 @@ function setupAutoUpdater(getMainWindow) {
         .showMessageBox(w2, {
           type: "info",
           title: "Update ready",
-          message: `Easitude v${info.version} is ready to install`,
-          detail: "Restart now to get the latest features, or it will install automatically the next time you close Easitude.",
+          message: `orchastic v${info.version} is ready to install`,
+          detail:
+            "Restart now to get the latest features, or it will install automatically the next time you close orchastic.",
           buttons: ["Restart & Update", "Later"],
           defaultId: 0,
           cancelId: 1,
         })
         .then((result) => {
-          if (result.response === 0) setImmediate(() => autoUpdater.quitAndInstall(false, true));
+          if (result.response === 0)
+            setImmediate(() => autoUpdater.quitAndInstall(false, true));
         });
     }
   });
 
   autoUpdater.on("error", (err) => {
-    console.log("[AUTO-UPDATER] Update error:", err == null ? "unknown" : (err.stack || err).toString());
+    console.log(
+      "[AUTO-UPDATER] Update error:",
+      err == null ? "unknown" : (err.stack || err).toString(),
+    );
     const w2 = win();
     if (w2) w2.setProgressBar(-1);
-    emit("error", { message: "Couldn't check for updates. We'll try again soon." });
+    emit("error", {
+      message: "Couldn't check for updates. We'll try again soon.",
+    });
   });
 }
 
 /** Manual update check invoked via IPC. */
 async function checkForUpdatesDirectly() {
   if (!app.isPackaged) {
-    return { status: "dev", message: "Updates are disabled in development mode." };
+    return {
+      status: "dev",
+      message: "Updates are disabled in development mode.",
+    };
   }
   try {
     lastCheckAt = Date.now();
@@ -161,7 +181,9 @@ async function checkForUpdatesDirectly() {
 
 /** Last known update status (for renderers that mount later). */
 function getUpdateStatus() {
-  return lastStatus.currentVersion ? lastStatus : { state: "idle", currentVersion: app.getVersion() };
+  return lastStatus.currentVersion
+    ? lastStatus
+    : { state: "idle", currentVersion: app.getVersion() };
 }
 
 /** Install a downloaded update immediately. */

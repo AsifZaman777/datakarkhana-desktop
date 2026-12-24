@@ -1,6 +1,6 @@
-# Easitude Desktop App — Customer Distribution & Licensing Guide
+# orchastic Desktop App — Customer Distribution & Licensing Guide
 
-This guide explains how to package and give the local desktop version of Easitude to your customers with a signed **Production Key** and **Expiration Date**.
+This guide explains how to package and give the local desktop version of orchastic to your customers with a signed **Production Key** and **Expiration Date**.
 
 ---
 
@@ -19,18 +19,18 @@ This guide explains how to package and give the local desktop version of Easitud
 
 ## 📦 How to Give the App to Customers (No Suspicious .bat Files!)
 
-Your customers will **never see a command prompt window or terminal screen**. Everything runs with the official **Easitude Cyber 3D App Icon**!
+Your customers will **never see a command prompt window or terminal screen**. Everything runs with the official **orchastic Cyber 3D App Icon**!
 
 ### 🍏 For macOS Users (Mac / MacBook)
 
-1. **Option 1: The Native `Easitude.app` Bundle (Easiest)**
-   - Distribute the `Easitude.app` application directly.
+1. **Option 1: The Native `orchastic.app` Bundle (Easiest)**
+   - Distribute the `orchastic.app` application directly.
    - The app has the official high-resolution `icon.icns` embedded.
-   - Customer simply double-clicks **`Easitude.app`**.
+   - Customer simply double-clicks **`orchastic.app`**.
    - **Terminal NEVER opens!** Electron's dark splash screen appears immediately with the cyber logo and progress bar, initializes Python in the background, and opens the main interface.
 
 2. **Option 2: Compiled Standalone App Bundle**
-   - Located in `desktop/dist/mac-arm64/Easitude Desktop.app`.
+   - Located in `desktop/dist/mac-arm64/orchastic Desktop.app`.
    - Customers can drag it straight to their `/Applications` folder just like Slack, Spotify, or VS Code!
 
 ---
@@ -39,12 +39,12 @@ Your customers will **never see a command prompt window or terminal screen**. Ev
 
 1. **Option 1: 1-Click Desktop Icon (Instant Setup)**
    - Inside the folder, customer double-clicks **`Install_Desktop_Icon.bat`** once.
-   - It instantly creates a **`Easitude Desktop`** shortcut on their Windows Desktop, with the official **Easitude App Icon (`icon.ico`)**!
+   - It instantly creates a **`orchastic Desktop`** shortcut on their Windows Desktop, with the official **orchastic App Icon (`icon.ico`)**!
    - From then on, the customer simply double-clicks their Desktop icon to launch!
    - **Zero black Command Prompt / CMD windows!** Everything executes silently in the background (`windowsHide: true`).
 
 2. **Option 2: Compiled Standalone `.exe`**
-   - Located in `desktop/dist/win-unpacked/Easitude Desktop.exe`.
+   - Located in `desktop/dist/win-unpacked/orchastic Desktop.exe`.
    - Features the embedded `icon.ico` resource directly inside the `.exe` file.
    - Can be pinned to Windows Taskbar or Start Menu.
 
@@ -69,6 +69,7 @@ Your customers will **never see a command prompt window or terminal screen**. Ev
 ### Method 2: From the "Desktop Licenses" Admin Tab (Anytime on Demand)
 
 If a customer pays outside the app or needs a custom extension:
+
 1. Go to Admin Panel -> **Desktop Licenses** tab.
 2. Click **"Generate Production Key"**.
 3. Enter Customer Name, validity period (days), and click **Generate Key**.
@@ -80,10 +81,12 @@ If a customer pays outside the app or needs a custom extension:
 ### Method 3: From Terminal CLI (For Superadmin)
 
 You can also generate keys directly from terminal:
+
 ```bash
 cd datakarkhana-backend
 python3 generate_license.py --customer "Customer Name" --days 30
 ```
+
 This prints the formatted Production Key and Full Token.
 
 ---

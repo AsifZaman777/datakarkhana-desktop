@@ -1,14 +1,14 @@
-# Easitude — System Architecture Guide
+# orchastic — System Architecture Guide
 
 > **Document Version:** 2.0  
 > **Last Updated:** September 2026  
-> **Architecture Pattern:** Dual-Layer Hybrid Client-Cloud Architecture  
+> **Architecture Pattern:** Dual-Layer Hybrid Client-Cloud Architecture
 
 ---
 
 ## 📌 1. High-Level Architecture Overview
 
-Easitude combines a **central cloud control plane** (for user management, credit balances, license keys, and public datasets) with a **local client automation engine** (for Google Maps web scraping and WhatsApp campaigns).
+orchastic combines a **central cloud control plane** (for user management, credit balances, license keys, and public datasets) with a **local client automation engine** (for Google Maps web scraping and WhatsApp campaigns).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -59,18 +59,19 @@ Easitude combines a **central cloud control plane** (for user management, credit
 
 ## 🎯 2. Why This Architecture?
 
-| Challenge | Why Cloud Server Fails | How Our Local Desktop Architecture Solves It |
-| :--- | :--- | :--- |
-| **Server Costs & RAM** | Headless Chrome requires 300MB–600MB RAM per instance. 10 users scraping simultaneously would crash Render or cost $100+/mo. | Chrome runs on the **user's computer** using their own RAM and CPU. Hosting cost = **৳0**. |
-| **IP Blocking & Captchas** | Google Maps instantly blocks datacenter IP ranges (AWS, Render, DigitalOcean) with 429 Too Many Requests and CAPTCHAs. | Scrapers execute using the user's **residential home/office IP**, which Google trusts. |
-| **WhatsApp Automation** | WhatsApp Web requires the user to scan a QR code with their mobile phone on an interactive screen. Impossible on headless cloud servers. | Local Chrome opens an interactive window on the user's PC for seamless QR code authentication. |
-| **Database Security** | Bundling raw PostgreSQL credentials (`postgresql://...`) into a desktop app lets users extract the password and hack the database. | The desktop app **never** connects directly to PostgreSQL. All requests go through authenticated REST endpoints. |
+| Challenge                  | Why Cloud Server Fails                                                                                                                   | How Our Local Desktop Architecture Solves It                                                                     |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| **Server Costs & RAM**     | Headless Chrome requires 300MB–600MB RAM per instance. 10 users scraping simultaneously would crash Render or cost $100+/mo.             | Chrome runs on the **user's computer** using their own RAM and CPU. Hosting cost = **৳0**.                       |
+| **IP Blocking & Captchas** | Google Maps instantly blocks datacenter IP ranges (AWS, Render, DigitalOcean) with 429 Too Many Requests and CAPTCHAs.                   | Scrapers execute using the user's **residential home/office IP**, which Google trusts.                           |
+| **WhatsApp Automation**    | WhatsApp Web requires the user to scan a QR code with their mobile phone on an interactive screen. Impossible on headless cloud servers. | Local Chrome opens an interactive window on the user's PC for seamless QR code authentication.                   |
+| **Database Security**      | Bundling raw PostgreSQL credentials (`postgresql://...`) into a desktop app lets users extract the password and hack the database.       | The desktop app **never** connects directly to PostgreSQL. All requests go through authenticated REST endpoints. |
 
 ---
 
 ## 🛡️ 3. Security & Data Separation Model
 
 ### The Golden Rule
+
 > **Desktop client apps must NEVER hold the direct database connection string or database password.**
 
 ### Storage Division
@@ -101,21 +102,23 @@ Local Scraper Logs            Local PC                    User Only
    - Stores private scratch jobs, local campaign histories, and offline caches.
 
 ### 🌐 Smart Dynamic Route Dispatching (`client.ts`)
+
 The desktop client automatically routes every outgoing request to its proper destination:
 
-| Route Namespace | Target Destination | Purpose |
-| :--- | :--- | :--- |
-| `/api/auth/*` | **Render Cloud Server** | Authenticates against Supabase; returns secure JWT |
-| `/api/admin/*` | **Render Cloud Server** | Manages packages, customers, and payment verifications |
-| `/api/datasets/*` | **Render Cloud Server** | Serves shared marketplace catalog & dataset unlocks |
-| `/api/payments/*` | **Render Cloud Server** | Manages bKash/Pathao requests & credit transactions |
-| `/api/license/*` | **Render Cloud Server** | Verifies production license keys and generates tokens |
-| `/api/requests/*` | **Render Cloud Server** | Submits custom dataset search orders |
-| `/api/scraper/*` | **Local Engine (`127.0.0.1:8000`)** | Runs Selenium Chrome using user's residential IP |
-| `/api/marketing/*` | **Local Engine (`127.0.0.1:8000`)** | Runs WhatsApp Web session & local email campaigns |
-| `/ws/scraper/*` | **Local Engine (`ws://127.0.0.1:8000`)** | Streams live Chromium frame previews to terminal |
+| Route Namespace    | Target Destination                       | Purpose                                                |
+| :----------------- | :--------------------------------------- | :----------------------------------------------------- |
+| `/api/auth/*`      | **Render Cloud Server**                  | Authenticates against Supabase; returns secure JWT     |
+| `/api/admin/*`     | **Render Cloud Server**                  | Manages packages, customers, and payment verifications |
+| `/api/datasets/*`  | **Render Cloud Server**                  | Serves shared marketplace catalog & dataset unlocks    |
+| `/api/payments/*`  | **Render Cloud Server**                  | Manages bKash/Pathao requests & credit transactions    |
+| `/api/license/*`   | **Render Cloud Server**                  | Verifies production license keys and generates tokens  |
+| `/api/requests/*`  | **Render Cloud Server**                  | Submits custom dataset search orders                   |
+| `/api/scraper/*`   | **Local Engine (`127.0.0.1:8000`)**      | Runs Selenium Chrome using user's residential IP       |
+| `/api/marketing/*` | **Local Engine (`127.0.0.1:8000`)**      | Runs WhatsApp Web session & local email campaigns      |
+| `/ws/scraper/*`    | **Local Engine (`ws://127.0.0.1:8000`)** | Streams live Chromium frame previews to terminal       |
 
 ### 🔄 User Profile & Credit Deduction Synchronization
+
 1. **User Sign-in:** User logs in via the UI. The request is routed to Render Cloud, which validates credentials against Supabase and returns a signed JWT.
 2. **Local Scraping Launch:** When the user launches a scrape or WhatsApp campaign, the request hits the Local Python Engine (`127.0.0.1:8000`) with the Bearer JWT.
 3. **Automatic User Upsert:** The Local Engine decodes the JWT, verifies the user, queries Render `/api/auth/me` to fetch current credits, and upserts the profile into the local SQLite database.
@@ -126,6 +129,7 @@ The desktop client automatically routes every outgoing request to its proper des
 ## 💻 4. Repository & Component Structure
 
 ### Directory Map
+
 ```
 Personal-projects/datakarkhana/
 ├── datakarkhana-frontend/       # Next.js 16 / React 19 Frontend Web App
@@ -155,7 +159,7 @@ Personal-projects/datakarkhana/
 
 ## ⚡ 5. Desktop Startup Lifecycle (Zero User Manual Work)
 
-When a customer double-clicks **`Easitude Desktop.exe`** (or `.app`):
+When a customer double-clicks **`orchastic Desktop.exe`** (or `.app`):
 
 ```
 User Double-Clicks Desktop Icon
@@ -191,15 +195,19 @@ User Double-Clicks Desktop Icon
 ## 🔒 6. Chromium Private Network Access (PNA) & Hybrid Web-to-Local Bridge
 
 ### 🌐 What is Private Network Access (PNA)?
+
 [Private Network Access (PNA)](https://wicg.github.io/private-network-access/) is a security specification enforced by Google Chromium (the engine powering Google Chrome, Microsoft Edge, and Electron).
 
 Chromium categorizes network endpoints into three IP address spaces:
+
 1. **Public Space**: Public internet domains (`https://datakarkhana-frontend.vercel.app`, Google, AWS).
 2. **Private Space**: Intranet / RFC1918 IPs (`192.168.x.x`, `10.x.x.x`).
 3. **Local Space**: Loopback interfaces (`127.0.0.1`, `localhost`, `::1`).
 
 ### ⚠️ The Hybrid Desktop Challenge
-Easitude uses a **Hybrid Desktop Architecture**:
+
+orchastic uses a **Hybrid Desktop Architecture**:
+
 - **Frontend UI:** Hosted on high-speed Vercel CDN (`https://datakarkhana-frontend.vercel.app`) for instant zero-reinstall updates.
 - **Backend Automation Engine:** Runs locally on the customer's PC (`http://127.0.0.1:8000`) for residential IP scraping and WhatsApp automation.
 
@@ -230,6 +238,7 @@ When the frontend page (`Public` space over `HTTPS`) makes an API call to `http:
 ```
 
 ### 🔁 The PNA Handshake Sequence
+
 1. **Preflight Check:** Before sending any `POST`, `PUT`, `DELETE`, or credentialed `GET`, Chromium transmits an `OPTIONS` preflight containing:
    ```http
    OPTIONS /api/auth/login HTTP/1.1
@@ -248,21 +257,27 @@ When the frontend page (`Public` space over `HTTPS`) makes an API call to `http:
 3. **Execution:** Only when this header is received will Chromium allow the browser/Electron renderer to dispatch the actual API call. If missing or if the server returns `400 Bad Request`, Chromium aborts with `ERR_NETWORK` / `TypeError: Failed to fetch`.
 
 ### 🚨 The Starlette / FastAPI Gotcha
+
 By default in Python's Starlette / FastAPI framework:
+
 - `CORSMiddleware` initializes with `allow_private_network: bool = False`.
 - When Chromium sends `Access-Control-Request-Private-Network: true`, Starlette's preflight handler detects an unrecognized private network request and immediately aborts:
+
   ```http
   HTTP/1.1 400 Bad Request
   content-type: text/plain; charset=utf-8
 
   Disallowed CORS private-network
   ```
+
 - Because of this `400 Bad Request`, the browser cancels the request before it reaches Python route handlers.
 
-### 🛠️ The Complete Two-Tier Fix in Easitude
+### 🛠️ The Complete Two-Tier Fix in orchastic
 
 #### Tier 1: Backend FastAPI Configuration (`datakarkhana-backend/main.py`)
+
 Both `CORSMiddleware` and explicit response middleware must enable PNA:
+
 ```python
 # 1. Native Starlette CORSMiddleware with allow_private_network=True
 app.add_middleware(
@@ -296,12 +311,17 @@ async def private_network_access_middleware(request: Request, call_next):
 ```
 
 #### Tier 2: Electron Client Environment (`datakarkhana-desktop/main.js`)
+
 Electron's Chromium runtime must be told to allow mixed insecure content and disable strict PNA blocks:
+
 ```javascript
 // 1. Chromium Command-Line Switches (before app ready)
 app.commandLine.appendSwitch("disable-site-isolation-trials");
 app.commandLine.appendSwitch("allow-running-insecure-content");
-app.commandLine.appendSwitch("disable-features", "BlockInsecurePrivateNetworkRequests");
+app.commandLine.appendSwitch(
+  "disable-features",
+  "BlockInsecurePrivateNetworkRequests",
+);
 app.commandLine.appendSwitch("disable-web-security");
 
 // 2. BrowserWindow WebPreferences
@@ -310,7 +330,7 @@ mainWindow = new BrowserWindow({
     preload: path.join(__dirname, "preload.js"),
     nodeIntegration: false,
     contextIsolation: true,
-    webSecurity: false,               // Bypasses browser cross-origin locks
+    webSecurity: false, // Bypasses browser cross-origin locks
     allowRunningInsecureContent: true, // Permits HTTPS -> HTTP 127.0.0.1 traffic
   },
 });
@@ -321,6 +341,7 @@ mainWindow = new BrowserWindow({
 ## 🌐 7. Environment Variables Reference
 
 ### Frontend (`datakarkhana-frontend/.env`)
+
 ```env
 # Mode selection: "local" (uses 127.0.0.1:8000) or "render" (uses cloud backend)
 NEXT_PUBLIC_API_MODE=local
@@ -336,9 +357,11 @@ NEXT_PUBLIC_SUPPORT_EMAIL=asifdev777@gmail.com
 NEXT_PUBLIC_HOTLINE_PHONE=+880 1863443343
 NEXT_PUBLIC_SUPPORT_HOURS=24/7 Automated System & Live WhatsApp Assistance
 ```
+
 > **Rule on Vercel:** Under Project Settings > Environment Variables, select **Config** (not `Secret`) for variables prefixed with `NEXT_PUBLIC_`.
 
 ### Backend (`datakarkhana-backend/.env`)
+
 ```env
 # Cloud Server Only (Render Dashboard Environment Variables):
 DATABASE_URL=postgresql://postgres.xxx:xxx@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
@@ -361,6 +384,7 @@ SUPERADMIN_NAME=Asif Zaman (Superadmin)
 ## 🔍 8. Troubleshooting & Gotchas
 
 ### 1. `Cannot connect to backend server on port 8000`
+
 - **Cause 1 (PNA 400 Bad Request):** Chromium sends `Access-Control-Request-Private-Network: true`. If `allow_private_network=True` is missing in FastAPI `CORSMiddleware`, FastAPI rejects the preflight with `HTTP 400 Bad Request: Disallowed CORS private-network`.  
   **Verification Command:**
   ```bash
@@ -376,6 +400,7 @@ SUPERADMIN_NAME=Asif Zaman (Superadmin)
   **Fix:** Always spawn with `shell: false`.
 
 ### 2. Live Connection Status Dots
+
 - Located in `src/components/shared/connection-status-dots.tsx`.
 - Automatically polls `/api/health` every 8 seconds.
 - In Electron, it uses IPC (`electronAPI.getBackendStatus()`) for zero-CORS status detection.
@@ -385,10 +410,10 @@ SUPERADMIN_NAME=Asif Zaman (Superadmin)
 
 ## 🚀 8. Quick Development Commands
 
-| Task | Command | Directory |
-| :--- | :--- | :--- |
-| **Run Backend Locally** | `python -m uvicorn main:app --reload --port 8000` | `datakarkhana-backend` |
-| **Run Frontend Locally** | `npm run dev` | `datakarkhana-frontend` |
-| **Launch Desktop App** | `npm start` (or double click `start-desktop.bat`) | `datakarkhana-desktop` |
-| **Build Desktop Installer (Win)** | `npm run build:win` | `datakarkhana-desktop` |
-| **Build Desktop App (Mac)** | `npm run build:mac` | `datakarkhana-desktop` |
+| Task                              | Command                                           | Directory               |
+| :-------------------------------- | :------------------------------------------------ | :---------------------- |
+| **Run Backend Locally**           | `python -m uvicorn main:app --reload --port 8000` | `datakarkhana-backend`  |
+| **Run Frontend Locally**          | `npm run dev`                                     | `datakarkhana-frontend` |
+| **Launch Desktop App**            | `npm start` (or double click `start-desktop.bat`) | `datakarkhana-desktop`  |
+| **Build Desktop Installer (Win)** | `npm run build:win`                               | `datakarkhana-desktop`  |
+| **Build Desktop App (Mac)**       | `npm run build:mac`                               | `datakarkhana-desktop`  |
