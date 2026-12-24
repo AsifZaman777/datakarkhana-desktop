@@ -297,12 +297,8 @@ async function restartBackendProcess() {
   );
   // Kill any existing managed process first
   if (pythonProcess) {
-    try {
-      pythonProcess.kill("SIGKILL");
-    } catch {
-      /* ignore */
-    }
-    pythonProcess = null;
+    // Ends the whole tree, so no background WhatsApp browser is left running unseen
+    cleanupBackendProcess();
     await new Promise((r) => setTimeout(r, 800)); // let OS reclaim the port
   }
   killOrphanOnPort(BACKEND_PORT);
