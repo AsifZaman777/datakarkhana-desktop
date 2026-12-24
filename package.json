@@ -1,6 +1,6 @@
 {
   "name": "orchastic",
-  "version": "2.3.9",
+  "version": "2.3.10",
   "description": "orchastic Desktop — Business, beautifully orchestrated.",
   "main": "main.js",
   "scripts": {
