@@ -185,10 +185,10 @@ async function initApp() {
           getSplashWindow() || getMainWindow(),
           {
             type: "error",
-            title: "orchastic couldn't start",
-            message: "The orchastic marketing engine didn't start.",
+            title: "Orchastic couldn't start",
+            message: "The Orchastic marketing engine didn't start.",
             detail:
-              "Try restarting orchastic. If it keeps happening, make sure your antivirus isn't blocking orchastic, " +
+              "Try restarting Orchastic. If it keeps happening, make sure your antivirus isn't blocking Orchastic, " +
               "then send the diagnostic log to support.",
             buttons: ["Open Diagnostic Log", "Exit"],
             defaultId: 0,
@@ -210,7 +210,7 @@ async function initApp() {
     updateSplashStep("interface", "done", "Interface ready");
 
     // ── Stage 4: Launch ───────────────────────────────────
-    updateSplashStep("launch", "active", "Opening orchastic");
+    updateSplashStep("launch", "active", "Opening Orchastic");
     await wait(350);
     updateSplashStep("launch", "done", "Ready");
     await wait(450);
@@ -220,8 +220,8 @@ async function initApp() {
     console.error("[ELECTRON] Fatal error during initApp:", err);
     updateSplashStep("launch", "error", "Unexpected startup problem");
     dialog.showErrorBox(
-      "orchastic couldn't start",
-      "Something unexpected happened while starting orchastic. Please restart the app.\n\n" +
+      "Orchastic couldn't start",
+      "Something unexpected happened while starting Orchastic. Please restart the app.\n\n" +
         "If the problem continues, contact support and include the diagnostic log.",
     );
   }

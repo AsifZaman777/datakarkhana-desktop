@@ -1,6 +1,6 @@
-# orchastic Desktop App — Customer Distribution & Licensing Guide
+# Orchastic Desktop App — Customer Distribution & Licensing Guide
 
-This guide explains how to package and give the local desktop version of orchastic to your customers with a signed **Production Key** and **Expiration Date**.
+This guide explains how to package and give the local desktop version of Orchastic to your customers with a signed **Production Key** and **Expiration Date**.
 
 ---
 
@@ -19,18 +19,18 @@ This guide explains how to package and give the local desktop version of orchast
 
 ## 📦 How to Give the App to Customers (No Suspicious .bat Files!)
 
-Your customers will **never see a command prompt window or terminal screen**. Everything runs with the official **orchastic Cyber 3D App Icon**!
+Your customers will **never see a command prompt window or terminal screen**. Everything runs with the official **Orchastic Cyber 3D App Icon**!
 
 ### 🍏 For macOS Users (Mac / MacBook)
 
-1. **Option 1: The Native `orchastic.app` Bundle (Easiest)**
-   - Distribute the `orchastic.app` application directly.
+1. **Option 1: The Native `Orchastic.app` Bundle (Easiest)**
+   - Distribute the `Orchastic.app` application directly.
    - The app has the official high-resolution `icon.icns` embedded.
-   - Customer simply double-clicks **`orchastic.app`**.
+   - Customer simply double-clicks **`Orchastic.app`**.
    - **Terminal NEVER opens!** Electron's dark splash screen appears immediately with the cyber logo and progress bar, initializes Python in the background, and opens the main interface.
 
 2. **Option 2: Compiled Standalone App Bundle**
-   - Located in `desktop/dist/mac-arm64/orchastic Desktop.app`.
+   - Located in `desktop/dist/mac-arm64/Orchastic Desktop.app`.
    - Customers can drag it straight to their `/Applications` folder just like Slack, Spotify, or VS Code!
 
 ---
@@ -39,12 +39,12 @@ Your customers will **never see a command prompt window or terminal screen**. Ev
 
 1. **Option 1: 1-Click Desktop Icon (Instant Setup)**
    - Inside the folder, customer double-clicks **`Install_Desktop_Icon.bat`** once.
-   - It instantly creates a **`orchastic Desktop`** shortcut on their Windows Desktop, with the official **orchastic App Icon (`icon.ico`)**!
+   - It instantly creates a **`Orchastic Desktop`** shortcut on their Windows Desktop, with the official **Orchastic App Icon (`icon.ico`)**!
    - From then on, the customer simply double-clicks their Desktop icon to launch!
    - **Zero black Command Prompt / CMD windows!** Everything executes silently in the background (`windowsHide: true`).
 
 2. **Option 2: Compiled Standalone `.exe`**
-   - Located in `desktop/dist/win-unpacked/orchastic Desktop.exe`.
+   - Located in `desktop/dist/win-unpacked/Orchastic Desktop.exe`.
    - Features the embedded `icon.ico` resource directly inside the `.exe` file.
    - Can be pinned to Windows Taskbar or Start Menu.
 

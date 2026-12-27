@@ -6,12 +6,12 @@ cd "$( dirname "${BASH_SOURCE[0]}" )"
 DIR="$( pwd )"
 
 echo "========================================================"
-echo "         orchastic DESKTOP AUTOMATION ENGINE         "
+echo "         Orchastic DESKTOP AUTOMATION ENGINE         "
 echo "========================================================"
 
 # Check Python 3 (Electron will auto-download portable Python if missing)
 if ! command -v python3 &> /dev/null; then
-    echo "ℹ️ Python 3 not detected in PATH. orchastic Desktop will auto-configure a standalone Python engine."
+    echo "ℹ️ Python 3 not detected in PATH. Orchastic Desktop will auto-configure a standalone Python engine."
 fi
 
 # Check Node / npm
@@ -39,6 +39,6 @@ fi
 # Just launch Electron — it will spawn Python backend + Next.js frontend dev server,
 # show a splash screen while they initialize, and open the main window when ready.
 
-echo "🚀 Launching orchastic Desktop (auto-starts backend + frontend)..."
+echo "🚀 Launching Orchastic Desktop (auto-starts backend + frontend)..."
 cd "$DIR"
 npm start

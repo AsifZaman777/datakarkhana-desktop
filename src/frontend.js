@@ -188,7 +188,7 @@ async function resolveFrontendTarget({ updateSplashStep, updateSplashStatus }) {
   } else {
     // Packaged app: always use the official hosted interface. Never load an
     // arbitrary page that happens to be listening on localhost:3000.
-    step("active", "Connecting to orchastic");
+    step("active", "Connecting to Orchastic");
     const isCloudReady = await checkFrontendReady(CLOUD_FRONTEND_URL);
     if (!isCloudReady) {
       step("active", "Waiting for your internet connection");

@@ -1,4 +1,4 @@
-# orchastic Desktop — Cross-Platform Build & Auto-Release Guide
+# Orchastic Desktop — Cross-Platform Build & Auto-Release Guide
 
 **Windows (`.exe`) & macOS (`.dmg`) Automated Publishing with `electron-updater`**
 
@@ -6,7 +6,7 @@
 
 ## 🎯 Architecture Summary: When to Build & When NOT to Build
 
-Before building installers, remember how orchastic is structured:
+Before building installers, remember how Orchastic is structured:
 
 | Update Type               | What was changed                                                         | Do you need to build `.exe` / `.dmg`? | How it updates                                                                                                                                          |
 | :------------------------ | :----------------------------------------------------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -23,7 +23,7 @@ Before building installers, remember how orchastic is structured:
 
 1. Open [GitHub Settings ➔ Developer Settings ➔ Personal access tokens (classic)](https://github.com/settings/tokens).
 2. Click **Generate new token (classic)**.
-3. Name it: `orchastic Desktop Release Token`.
+3. Name it: `Orchastic Desktop Release Token`.
 4. Check the **`repo`** scope (Full control of private and public repositories).
 5. Click **Generate token** and copy the token (starts with `ghp_...`).
 6. Save it somewhere safe.
@@ -82,9 +82,9 @@ Run this on your **Windows PC**:
 
 ### What this produces and uploads to GitHub:
 
-- `orchastic Desktop Setup 2.0.x.exe` (NSIS Installer)
-- `orchastic Desktop Setup 2.0.x.exe.blockmap` (Differential download index)
-- `orchastic Desktop 2.0.x.exe` (Standalone Portable app)
+- `Orchastic Desktop Setup 2.0.x.exe` (NSIS Installer)
+- `Orchastic Desktop Setup 2.0.x.exe.blockmap` (Differential download index)
+- `Orchastic Desktop 2.0.x.exe` (Standalone Portable app)
 - `latest.yml` (Windows auto-updater manifest)
 
 ---
@@ -126,8 +126,8 @@ Run this on your **MacBook**:
 
 ### What this produces and uploads to GitHub:
 
-- `orchastic Desktop-2.0.x.dmg` (The drag-to-Applications installer)
-- `orchastic Desktop-2.0.x-mac.zip` (Required by Mac auto-updater)
+- `Orchastic Desktop-2.0.x.dmg` (The drag-to-Applications installer)
+- `Orchastic Desktop-2.0.x-mac.zip` (Required by Mac auto-updater)
 - `latest-mac.yml` (macOS auto-updater manifest)
 
 ---
@@ -138,12 +138,12 @@ Because both builds use the same `version` (e.g., `2.0.3`), `electron-builder` w
 
 ```
 GitHub Release: v2.0.3
-├── orchastic Desktop Setup 2.0.3.exe       <-- Windows Installer
-├── orchastic Desktop Setup 2.0.3.exe.blockmap
-├── orchastic Desktop 2.0.3.exe             <-- Windows Portable
+├── Orchastic Desktop Setup 2.0.3.exe       <-- Windows Installer
+├── Orchastic Desktop Setup 2.0.3.exe.blockmap
+├── Orchastic Desktop 2.0.3.exe             <-- Windows Portable
 ├── latest.yml                                 <-- Windows Auto-Update Config
-├── orchastic Desktop-2.0.3.dmg             <-- macOS Installer
-├── orchastic Desktop-2.0.3-mac.zip         <-- macOS Auto-Update Archive
+├── Orchastic Desktop-2.0.3.dmg             <-- macOS Installer
+├── Orchastic Desktop-2.0.3-mac.zip         <-- macOS Auto-Update Archive
 └── latest-mac.yml                             <-- macOS Auto-Update Config
 ```
 
@@ -170,10 +170,10 @@ If you don't have an Apple Developer Account ($99/year) to sign macOS binaries, 
 
 **How customers bypass this:**
 
-- **Easy Method**: Right-click (or Control-click) `orchastic Desktop.app` in `/Applications` and click **Open**, then click **Open** again in the confirmation dialog.
+- **Easy Method**: Right-click (or Control-click) `Orchastic Desktop.app` in `/Applications` and click **Open**, then click **Open** again in the confirmation dialog.
 - **Terminal 1-Liner**:
   ```bash
-  xattr -cr "/Applications/orchastic Desktop.app"
+  xattr -cr "/Applications/Orchastic Desktop.app"
   ```
 
 ### 2. Windows: "A required privilege is not held by the client" (winCodeSign symlink error)
@@ -188,7 +188,7 @@ If Windows fails extracting `winCodeSign.7z` due to symlink permissions:
 
 If you need to test the backend locally using `uvicorn main:app --reload`:
 
-- Make sure the packaged **orchastic Desktop** app is closed.
+- Make sure the packaged **Orchastic Desktop** app is closed.
 - If port 8000 is still held, kill the orphan process in PowerShell:
   ```powershell
   Get-Process -Id (Get-NetTCPConnection -LocalPort 8000).OwningProcess | Stop-Process -Force
@@ -227,7 +227,7 @@ If you need to test the backend locally using `uvicorn main:app --reload`:
 
 With these set, saving packages or payment gateways in the admin panel updates the public prices immediately.
 
-### Rebrand notes (Datakhuji → Easitude → orchastic)
+### Rebrand notes (Datakhuji → Easitude → Orchastic)
 
-- `productName` is now **orchastic** (installer `orchastic-Setup-<version>.exe`). Domain: **orchastic.com**. `appId` (`com.datakarkhana.desktop`) and the release repo are unchanged on purpose: changing either would break in-place upgrades and auto-update for existing customers.
+- `productName` is now **Orchastic** (installer `Orchastic-Setup-<version>.exe`). Domain: **orchastic.com**. `appId` (`com.datakarkhana.desktop`) and the release repo are unchanged on purpose: changing either would break in-place upgrades and auto-update for existing customers.
 - Existing customers keep their data: on first launch the app keeps using the old `Easitude` (or `Datakhuji`) user-data folder if it exists.

@@ -1,7 +1,7 @@
 @echo off
-title orchastic Desktop App
+title Orchastic Desktop App
 echo ========================================================
-echo          orchastic DESKTOP AUTOMATION ENGINE         
+echo          Orchastic DESKTOP AUTOMATION ENGINE         
 echo ========================================================
 
 :: Check python (informative only - Electron will auto-initialize standalone Python if missing)
@@ -10,7 +10,7 @@ if %errorlevel% neq 0 (
     py --version >nul 2>&1
     if %errorlevel% neq 0 (
         echo [INFO] Python not found in system PATH.
-        echo [INFO] orchastic Desktop will automatically download and set up standalone Python runtime.
+        echo [INFO] Orchastic Desktop will automatically download and set up standalone Python runtime.
     )
 )
 
@@ -40,7 +40,7 @@ if not exist "%~dp0\..\datakarkhana-frontend\node_modules" (
 :: Just launch Electron — it will spawn Python backend + Next.js frontend dev server,
 :: show a splash screen while they initialize, and open the main window when ready.
 
-echo Launching orchastic Desktop (auto-starts backend + frontend)...
+echo Launching Orchastic Desktop (auto-starts backend + frontend)...
 cd /d "%~dp0"
 npm start
 

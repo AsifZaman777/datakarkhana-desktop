@@ -1,5 +1,5 @@
 ' ====================================================================
-' orchastic DESKTOP — SILENT WINDOWS LAUNCHER
+' Orchastic DESKTOP — SILENT WINDOWS LAUNCHER
 ' Launches the Desktop application with ZERO command prompt / terminal windows
 ' ====================================================================
 Set WshShell = CreateObject("WScript.Shell")
@@ -8,8 +8,8 @@ scriptDir = fso.GetParentFolderName(WScript.ScriptFullName)
 WshShell.CurrentDirectory = scriptDir
 
 ' Check and run precompiled binary or local electron directly without requiring global npm
-If fso.FileExists(scriptDir & "\dist\win-unpacked\orchastic.exe") Then
-    WshShell.Run """" & scriptDir & "\dist\win-unpacked\orchastic.exe""", 1, False
+If fso.FileExists(scriptDir & "\dist\win-unpacked\Orchastic.exe") Then
+    WshShell.Run """" & scriptDir & "\dist\win-unpacked\Orchastic.exe""", 1, False
 ElseIf fso.FileExists(scriptDir & "\node_modules\electron\dist\electron.exe") Then
     WshShell.Run """" & scriptDir & "\node_modules\electron\dist\electron.exe"" """ & scriptDir & """", 1, False
 Else

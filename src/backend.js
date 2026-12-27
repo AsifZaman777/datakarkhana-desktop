@@ -173,9 +173,9 @@ async function startPythonBackend(onStatus) {
     console.error("[ELECTRON] Failed to prepare backend environment:", err);
     if (onStatus) onStatus("Setup error");
     dialog.showErrorBox(
-      "orchastic setup couldn't finish",
-      "orchastic couldn't download or prepare its engine components.\n\n" +
-        "Please check your internet connection and restart orchastic. The first launch needs internet access once.",
+      "Orchastic setup couldn't finish",
+      "Orchastic couldn't download or prepare its engine components.\n\n" +
+        "Please check your internet connection and restart Orchastic. The first launch needs internet access once.",
     );
     return false;
   }
@@ -241,8 +241,8 @@ async function startPythonBackend(onStatus) {
   } catch (err) {
     console.error("[ELECTRON] Synchronous spawn error:", err);
     dialog.showErrorBox(
-      "orchastic couldn't start",
-      "The orchastic engine couldn't be launched. Please restart orchastic, and make sure your antivirus isn't blocking it.",
+      "Orchastic couldn't start",
+      "The Orchastic engine couldn't be launched. Please restart Orchastic, and make sure your antivirus isn't blocking it.",
     );
     return false;
   }
@@ -251,8 +251,8 @@ async function startPythonBackend(onStatus) {
     console.error("[ELECTRON] Python backend process error:", err);
     if (onStatus) onStatus("Engine error");
     dialog.showErrorBox(
-      "orchastic couldn't start",
-      "The orchastic engine was blocked from starting. Please make sure your antivirus or security software allows orchastic, then restart the app.",
+      "Orchastic couldn't start",
+      "The Orchastic engine was blocked from starting. Please make sure your antivirus or security software allows Orchastic, then restart the app.",
     );
     pythonProcess = null;
   });

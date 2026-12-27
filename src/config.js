@@ -61,7 +61,7 @@ function getFrontendDevUrl() {
  * Electron derives the user-data folder from productName. Earlier releases
  * shipped as "Easitude", "Datakhuji" and "DataKarkhana Desktop", and that
  * folder holds the local database, messaging sessions, licenses and AI models.
- * If one of those legacy folders exists and no orchastic folder has been
+ * If one of those legacy folders exists and no Orchastic folder has been
  * created yet, keep using the legacy folder so nothing appears lost after
  * updating. Most recent name first.
  *
@@ -73,6 +73,7 @@ function pinLegacyUserDataDir() {
     const appData = app.getPath("appData");
     const current = app.getPath("userData");
     const legacyNames = [
+      "orchastic", // lowercase productName up to 2.3.10 (case-sensitive disks)
       "Easitude",
       "easitude",
       "Datakhuji",

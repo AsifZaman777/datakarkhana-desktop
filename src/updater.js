@@ -65,7 +65,7 @@ function setupAutoUpdater(getMainWindow) {
   const currentVersion = app.getVersion();
   lastStatus = { state: "idle", currentVersion };
   console.log(
-    `[AUTO-UPDATER] Update watcher started for orchastic v${currentVersion}`,
+    `[AUTO-UPDATER] Update watcher started for Orchastic v${currentVersion}`,
   );
 
   const win = () => {
@@ -128,9 +128,9 @@ function setupAutoUpdater(getMainWindow) {
         .showMessageBox(w2, {
           type: "info",
           title: "Update ready",
-          message: `orchastic v${info.version} is ready to install`,
+          message: `Orchastic v${info.version} is ready to install`,
           detail:
-            "Restart now to get the latest features, or it will install automatically the next time you close orchastic.",
+            "Restart now to get the latest features, or it will install automatically the next time you close Orchastic.",
           buttons: ["Restart & Update", "Later"],
           defaultId: 0,
           cancelId: 1,
