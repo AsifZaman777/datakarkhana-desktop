@@ -127,7 +127,7 @@ function killOrphanOnPort(port) {
 
 function getBackendDir() {
   const candidates = [
-    path.join(process.resourcesPath || "", "datakarkhana-backend"),
+    path.join(process.resourcesPath || "", "orchastic-backend"),
     path.resolve(APP_ROOT, "..", "datakarkhana-backend"),
     path.resolve(process.resourcesPath || "", "..", "datakarkhana-backend"),
     path.resolve(app.getAppPath(), "..", "datakarkhana-backend"),
@@ -243,7 +243,7 @@ async function startPythonBackend(onStatus) {
         PYTHONUNBUFFERED: "1",
         PYTHONIOENCODING: "utf-8",
         PYTHONUTF8: "1",
-        DATAKARKHANA_DATA_DIR: appDataDir,
+        ORCHASTIC_DATA_DIR: appDataDir,
         ...desktopBackendEnv(app.isPackaged),
       },
       stdio: ["ignore", "pipe", "pipe"],

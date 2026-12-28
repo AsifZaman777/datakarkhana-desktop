@@ -55,53 +55,52 @@ function getFrontendDevUrl() {
   return getFrontendAuthUrl();
 }
 
+/** Folder names of earlier versions, newest first. Only used to find and rename them. */
+const OLD_DATA_FOLDERS = [
+  "Easitude",
+  "Datakhuji",
+  "datakhuji",
+  "DataKarkhana Desktop",
+  "DataKarkhana",
+  "datakarkhana",
+  "datakarkhana-desktop",
+];
+
 /**
- * Keep existing customers' data across rebrands.
- *
- * Electron derives the user-data folder from productName. Earlier releases
- * shipped as "Easitude", "Datakhuji" and "DataKarkhana Desktop", and that
- * folder holds the local database, messaging sessions, licenses and AI models.
- * If one of those legacy folders exists and no Orchastic folder has been
- * created yet, keep using the legacy folder so nothing appears lost after
- * updating. Most recent name first.
- *
- * Must be called before app "ready" and before anything reads userData.
+ * All local data (database, messaging sessions, AI models, results) lives in one
+ * folder called "orchastic". The folder of an earlier version is renamed to it,
+ * so nothing has to be copied and nothing is lost. If Windows refuses because a
+ * file is still open, the old folder is used this time and renamed on a later start.
  */
-function pinLegacyUserDataDir() {
-  try {
-    const fs = require("fs");
-    const appData = app.getPath("appData");
-    const current = app.getPath("userData");
-    const legacyNames = [
-      "orchastic", // lowercase productName up to 2.3.10 (case-sensitive disks)
-      "Easitude",
-      "easitude",
-      "Datakhuji",
-      "datakhuji",
-      "DataKarkhana Desktop",
-      "DataKarkhana",
-      "datakarkhana-desktop",
-    ];
-
-    const hasData = (dir) => {
-      try {
-        return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
-      } catch {
-        return false;
-      }
-    };
-
-    if (hasData(current)) return current;
-    for (const name of legacyNames) {
-      const dir = path.join(appData, name);
-      if (dir !== current && hasData(dir)) {
-        app.setPath("userData", dir);
-        return dir;
-      }
+function resolveDataFolder(appData, files = require("fs")) {
+  const target = path.join(appData, "orchastic");
+  const hasData = (dir) => {
+    try {
+      return files.readdirSync(dir).length > 0;
+    } catch {
+      return false;
     }
-    return current;
-  } catch {
-    return null;
+  };
+
+  if (hasData(target)) return target;
+  const old = OLD_DATA_FOLDERS.map((name) => path.join(appData, name)).find(hasData);
+  if (!old) return target;
+  try {
+    if (files.existsSync(target)) files.rmdirSync(target); // only works on an empty folder
+    files.renameSync(old, target);
+    return target;
+  } catch (err) {
+    console.warn(`[ELECTRON] Data folder not renamed yet: ${err.message}`);
+    return old;
+  }
+}
+
+/** Must run before app "ready" and before anything reads userData. */
+function setDataFolder() {
+  try {
+    app.setPath("userData", resolveDataFolder(app.getPath("appData")));
+  } catch (err) {
+    console.error("[ELECTRON] Could not choose the data folder:", err);
   }
 }
 
@@ -140,5 +139,6 @@ module.exports = {
   getFrontendAuthUrl,
   getFrontendDevUrl,
   applyChromeCommandLineSwitches,
-  pinLegacyUserDataDir,
+  resolveDataFolder,
+  setDataFolder,
 };

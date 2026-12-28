@@ -22,11 +22,11 @@
 const { app, BrowserWindow, dialog, shell } = require("electron");
 const {
   applyChromeCommandLineSwitches,
-  pinLegacyUserDataDir,
+  setDataFolder,
 } = require("./src/config");
 
 // Must run before anything reads app.getPath("userData").
-pinLegacyUserDataDir();
+setDataFolder();
 
 const { getLogFilePath } = require("./src/logger");
 const { setupAutoUpdater } = require("./src/updater");

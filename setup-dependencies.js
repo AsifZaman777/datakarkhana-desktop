@@ -19,16 +19,16 @@ const PYTHON_DOWNLOAD_URLS = {
 function findStandaloneBackendBinary(backendDir) {
   const binaryNames =
     process.platform === "win32"
-      ? ["datakarkhana-backend.exe", "backend.exe", "main.exe"]
-      : ["datakarkhana-backend", "backend", "main"];
+      ? ["orchastic-backend.exe", "backend.exe", "main.exe"]
+      : ["orchastic-backend", "backend", "main"];
 
   const candidateDirs = [
     backendDir,
     path.join(backendDir, "dist"),
-    path.join(backendDir, "dist", "datakarkhana-backend"),
+    path.join(backendDir, "dist", "orchastic-backend"),
     path.join(backendDir, "build"),
     path.resolve(process.resourcesPath || "", "backend"),
-    path.resolve(process.resourcesPath || "", "datakarkhana-backend"),
+    path.resolve(process.resourcesPath || "", "orchastic-backend"),
   ];
 
   for (const dir of candidateDirs) {

@@ -30,7 +30,7 @@ test("The installer check finds secret files and pasted secrets", () => {
 });
 
 test("The build leaves secrets out and runs the check", () => {
-  const { filter } = build.extraResources.find((r) => r.to === "datakarkhana-backend");
+  const { filter } = build.extraResources.find((r) => r.to === "orchastic-backend");
   for (const rule of ["!**/.env", "!**/.env.*", "!**/*.dump"]) assert.ok(filter.includes(rule), rule);
   assert.equal(build.afterPack, "./scripts/check-no-secrets.js");
 });
