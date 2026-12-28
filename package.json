@@ -40,6 +40,7 @@
         "repo": "datakarkhana-desktop"
       }
     ],
+    "afterPack": "./scripts/check-no-secrets.js",
     "directories": {
       "output": "dist"
     },
@@ -74,7 +75,27 @@
           "!**/*.db",
           "!**/*.db-wal",
           "!**/*.db-shm",
-          "!**/.env.example"
+          "!**/.env",
+          "!**/.env.*",
+          "!**/*.dump",
+          "!**/*.sql",
+          "!**/*.sqlite*",
+          "!**/*.pem",
+          "!**/*.key",
+          "!**/.license_cache.json",
+          "!**/license.json",
+          "!**/.pytest_cache/**",
+          "!**/venv/**",
+          "!**/.venv/**",
+          "!docs/**",
+          "!docs-vault/**",
+          "!scripts/**",
+          "!*.md",
+          "!Dockerfile",
+          "!Procfile",
+          "!.dockerignore",
+          "!.gitignore",
+          "!manage_db.py"
         ]
       },
       {

@@ -142,6 +142,17 @@ function getBackendDir() {
   return path.resolve(APP_ROOT, "..", "datakarkhana-backend");
 }
 
+/**
+ * Customers' computers hold no secrets: jobs stay in a local SQLite file, and the backend asks the
+ * cloud for accounts, credits and the catalogue with the signed-in user's token.
+ * In development the backend uses its own .env, unless ORCHASTIC_DESKTOP=1 is set to try this mode.
+ */
+function desktopBackendEnv(packaged) {
+  return packaged || process.env.ORCHASTIC_DESKTOP === "1"
+    ? { ORCHASTIC_DESKTOP: "1", DB_MODE: "sqlite", STORAGE_MODE: "local" }
+    : {};
+}
+
 async function startPythonBackend(onStatus) {
   // If WE already own a running backend process, skip re-spawning
   if (pythonProcess) {
@@ -233,6 +244,7 @@ async function startPythonBackend(onStatus) {
         PYTHONIOENCODING: "utf-8",
         PYTHONUTF8: "1",
         DATAKARKHANA_DATA_DIR: appDataDir,
+        ...desktopBackendEnv(app.isPackaged),
       },
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true, // never flash a console window on Windows
@@ -342,6 +354,7 @@ function getLastBackendStderrLines() {
 }
 
 module.exports = {
+  desktopBackendEnv,
   checkBackendHealth,
   waitForBackendReady,
   findPythonCommand,

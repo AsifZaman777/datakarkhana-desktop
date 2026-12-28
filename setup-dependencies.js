@@ -345,20 +345,6 @@ function installBackendRequirements(pythonCmd, backendDir, onStatus) {
 async function ensureBackendEnvironment(options, onStatus) {
   const { backendDir, appDataDir } = options;
 
-  // Ensure .env exists in backendDir from .env.example or local environment without baking secrets
-  if (backendDir) {
-    const envPath = path.join(backendDir, ".env");
-    const examplePath = path.join(backendDir, ".env.example");
-    if (!fs.existsSync(envPath) && fs.existsSync(examplePath)) {
-      try {
-        fs.copyFileSync(examplePath, envPath);
-        console.log(`[DEPENDENCIES] Initialized backend .env from template at ${envPath}`);
-      } catch (e) {
-        console.warn("[DEPENDENCIES] Could not copy .env template:", e);
-      }
-    }
-  }
-
   // Step 1: Check for pre-compiled standalone binary
   const standaloneBinary = findStandaloneBackendBinary(backendDir);
   if (standaloneBinary) {

@@ -382,7 +382,7 @@ NEXT_PUBLIC_SUPPORT_HOURS=24/7 Automated System & Live WhatsApp Assistance
 ```env
 # Cloud Server Only (Render Dashboard Environment Variables):
 DATABASE_URL=postgresql://postgres.xxx:xxx@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
-JWT_SECRET=marketingostad_super_secret_cyber_key_999
+JWT_SECRET=<long random text>
 BREVO_API_KEY=xkeysib-xxx
 
 # Mode Configuration
