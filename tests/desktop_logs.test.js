@@ -7,7 +7,10 @@ const test = require("node:test");
 const logger = require("../src/logger");
 
 const newFolder = () => fs.mkdtempSync(path.join(os.tmpdir(), "orchastic-logs-"));
-const TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl";
+// Put together here, so secret scanners do not take this made-up token for a leaked one
+const TOKEN = ['{"alg":"HS256"}', '{"sub":"1"}', "made-up signature"]
+  .map((part) => Buffer.from(part).toString("base64url"))
+  .join(".");
 
 function readKind(folder, kind) {
   const dir = path.join(folder, "logs", kind);
