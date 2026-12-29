@@ -6,7 +6,8 @@
  *     window regains focus (throttled), so new releases are picked up quickly.
  *   - Streams a single "app:update-status" event to the renderer so the UI can
  *     show live update state without any page refresh.
- *   - Shows a native "restart to update" prompt once the download completes.
+ *   - Installs only when the user chooses "Update" in the UI's toast. "Later"
+ *     leaves the installed version alone, and the toast is back at the next start.
  *   - Handles manual update checks and "install now" requests from IPC.
  *
  * CHANGE HISTORY:
@@ -16,11 +17,12 @@
  * ============================================================================
  */
 
-const { app, dialog } = require("electron");
+const { app } = require("electron");
 const { autoUpdater } = require("electron-updater");
 
 autoUpdater.autoDownload = true;
-autoUpdater.autoInstallOnAppQuit = true;
+// Closing the app must not install what the user put off with "Later"
+autoUpdater.autoInstallOnAppQuit = false;
 
 const PERIODIC_CHECK_MS = 30 * 60 * 1000;
 const FOCUS_CHECK_THROTTLE_MS = 10 * 60 * 1000;
@@ -29,6 +31,7 @@ let initialized = false;
 let lastCheckAt = 0;
 let checking = false;
 let lastStatus = { state: "idle", currentVersion: null };
+let downloadedVersion = null;
 
 function safeCheck(reason) {
   if (checking) return;
@@ -73,6 +76,8 @@ function setupAutoUpdater(getMainWindow) {
     return w && !w.isDestroyed() ? w : null;
   };
   const emit = (state, extra = {}) => {
+    // A later check, or being offline, does not undo a finished download
+    if (downloadedVersion && state !== "ready") return;
     lastStatus = { state, currentVersion, ...extra };
     const w = win();
     if (w) w.webContents.send("app:update-status", lastStatus);
@@ -99,6 +104,7 @@ function setupAutoUpdater(getMainWindow) {
 
   autoUpdater.on("update-available", (info) => {
     console.log(`[AUTO-UPDATER] New update available: v${info.version}`);
+    if (info.version !== downloadedVersion) downloadedVersion = null;
     emit("available", { version: info.version, releaseDate: info.releaseDate });
   });
 
@@ -121,25 +127,8 @@ function setupAutoUpdater(getMainWindow) {
     console.log(`[AUTO-UPDATER] Update downloaded: v${info.version}`);
     const w2 = win();
     if (w2) w2.setProgressBar(-1);
+    downloadedVersion = info.version;
     emit("ready", { version: info.version });
-
-    if (w2) {
-      dialog
-        .showMessageBox(w2, {
-          type: "info",
-          title: "Update ready",
-          message: `Orchastic v${info.version} is ready to install`,
-          detail:
-            "Restart now to get the latest features, or it will install automatically the next time you close Orchastic.",
-          buttons: ["Restart & Update", "Later"],
-          defaultId: 0,
-          cancelId: 1,
-        })
-        .then((result) => {
-          if (result.response === 0)
-            setImmediate(() => autoUpdater.quitAndInstall(false, true));
-        });
-    }
   });
 
   autoUpdater.on("error", (err) => {
@@ -188,7 +177,8 @@ function getUpdateStatus() {
 
 /** Install a downloaded update immediately. */
 function installUpdateNow() {
-  if (lastStatus.state !== "ready") return false;
+  if (!downloadedVersion) return false;
+  console.log(`[AUTO-UPDATER] Installing v${downloadedVersion} on the user's request`);
   setImmediate(() => autoUpdater.quitAndInstall(false, true));
   return true;
 }

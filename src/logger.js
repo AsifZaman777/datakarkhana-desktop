@@ -6,6 +6,10 @@
  *   - Rotates active write streams automatically on calendar day rollover.
  *   - Formats timestamped entries with severity tags (STDOUT, STDERR, ELECTRON).
  *   - Appends session startup banners for each application execution.
+ *   - Writes the desktop window's own events to <userData>/logs/ERR, WRN and INF
+ *     as <date>-app.log. The engine writes <date>.log next to them (core/logs.py),
+ *     in the same line format.
+ *   - Keeps login tokens out of every file.
  *
  * CHANGE HISTORY:
  *   - 2026-10-07: Extracted from monolithic main.js into src/ to isolate file
@@ -15,6 +19,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { inspect } = require("util");
 
 let _currentLogStream = null;
 let _currentLogDate = null; // "YYYY-MM-DD" of the open stream
@@ -25,6 +30,69 @@ function _getDateTag() {
 
 function _getTimestamp() {
   return new Date().toISOString(); // "2026-10-01T18:05:23.456Z"
+}
+
+/** Live streams and downloads carry the user's login token in their address. */
+function redact(text) {
+  return String(text)
+    .replace(/eyJ[\w-]{8,}\.[\w-]+\.[\w-]*/g, "[token]")
+    .replace(/([?&]token=)[^\s&"']+/gi, "$1[hidden]");
+}
+
+/** Local date and time, as the engine writes them: "2026-10-01 18:05:23.456" */
+function _getLocalTimestamp() {
+  const now = new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  return (
+    `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ` +
+    `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}.` +
+    String(now.getMilliseconds()).padStart(3, "0")
+  );
+}
+
+/** Writes one event of the desktop window. Kind is ERR, WRN or INF. Never throws. */
+function writeAppLog(appDataDir, kind, ...parts) {
+  try {
+    const time = _getLocalTimestamp();
+    const text = parts
+      .map((p) => (p instanceof Error ? p.stack || p.message : typeof p === "string" ? p : inspect(p)))
+      .join(" ")
+      .trim()
+      .replace(/\r?\n/g, "\n    ");
+    const folder = path.join(getLogsDir(appDataDir), kind);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.appendFileSync(
+      path.join(folder, `${time.slice(0, 10)}-app.log`),
+      `${time} | ${kind} | app | ${redact(text)}\n`,
+    );
+  } catch {
+    /* a full disk or a locked file must not stop the app */
+  }
+}
+
+/** Also sends everything the desktop app reports on its console to the log files. */
+function captureConsole(appDataDir) {
+  for (const [method, kind] of [["log", "INF"], ["warn", "WRN"], ["error", "ERR"]]) {
+    const original = console[method].bind(console);
+    console[method] = (...parts) => {
+      original(...parts);
+      // The engine's output has its own file
+      if (!String(parts[0]).startsWith("[BACKEND STD")) writeAppLog(appDataDir, kind, ...parts);
+    };
+  }
+}
+
+/** Deletes backend-<date>.log files older than `days`. The engine cleans up the other folders. */
+function removeOldBackendLogs(appDataDir, days = 14) {
+  const oldest = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  try {
+    for (const name of fs.readdirSync(getLogsDir(appDataDir))) {
+      const match = /^backend-(\d{4}-\d\d-\d\d)\.log$/.exec(name);
+      if (match && match[1] < oldest) fs.rmSync(path.join(getLogsDir(appDataDir), name), { force: true });
+    }
+  } catch {
+    /* no logs yet */
+  }
 }
 
 function getLogsDir(appDataDir) {
@@ -82,7 +150,7 @@ function getBackendLogStream(appDataDir) {
 function writeBackendLog(appDataDir, level, text) {
   const stream = getBackendLogStream(appDataDir);
   if (!stream) return;
-  const lines = text.replace(/\r/g, "").split("\n");
+  const lines = redact(text).replace(/\r/g, "").split("\n");
   for (const line of lines) {
     if (!line.trim()) continue;
     stream.write(`[${_getTimestamp()}] [${level}] ${line}\n`);
@@ -90,6 +158,10 @@ function writeBackendLog(appDataDir, level, text) {
 }
 
 module.exports = {
+  redact,
+  writeAppLog,
+  captureConsole,
+  removeOldBackendLogs,
   getLogsDir,
   getLogFilePath,
   getBackendLogStream,

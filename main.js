@@ -28,7 +28,12 @@ const {
 // Must run before anything reads app.getPath("userData").
 setDataFolder();
 
-const { getLogFilePath } = require("./src/logger");
+const {
+  captureConsole,
+  getLogFilePath,
+  removeOldBackendLogs,
+  writeAppLog,
+} = require("./src/logger");
 const { setupAutoUpdater } = require("./src/updater");
 const {
   createSplashWindow,
@@ -48,6 +53,22 @@ const {
   resolveFrontendTarget,
 } = require("./src/frontend");
 const { registerIpcHandlers } = require("./src/ipc");
+
+// From here on, everything the desktop app reports also goes to the log files
+const logFolder = app.getPath("userData");
+captureConsole(logFolder);
+process.on("uncaughtExceptionMonitor", (err) =>
+  writeAppLog(logFolder, "ERR", "The desktop app failed:", err),
+);
+app.on("web-contents-created", (_event, contents) => {
+  contents.on("console-message", (_e, level, message, line, source) => {
+    if (level === 3)
+      writeAppLog(logFolder, "ERR", `Page error: ${message} (${source}:${line})`);
+  });
+  contents.on("render-process-gone", (_e, details) =>
+    writeAppLog(logFolder, "ERR", `The window crashed: ${details.reason}`),
+  );
+});
 
 // Apply required Chromium flags before app ready
 applyChromeCommandLineSwitches();
@@ -119,6 +140,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function initApp() {
   const appDataDir = app.getPath("userData");
   createSplashWindow();
+  removeOldBackendLogs(appDataDir);
+  console.log(`[ELECTRON] Orchastic ${app.getVersion()} started`);
 
   try {
     await wait(400);
