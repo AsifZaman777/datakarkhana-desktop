@@ -22,6 +22,20 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getBackendStatus: () => ipcRenderer.invoke("backend:status"),
   restartBackend: () => ipcRenderer.invoke("backend:restart"),
   quitApp: () => ipcRenderer.send("app:quit"),
+  /**
+   * Subscribe to clicks in the menu bar. The page's menu items are only available while something is subscribed.
+   * Returns an unsubscribe function.
+   */
+  onMenuCommand: (callback) => {
+    if (typeof callback !== "function") return () => {};
+    const listener = (_event, command) => callback(command);
+    ipcRenderer.on("app:menu-command", listener);
+    ipcRenderer.send("app:menu-listening", true);
+    return () => {
+      ipcRenderer.removeListener("app:menu-command", listener);
+      ipcRenderer.send("app:menu-listening", false);
+    };
+  },
   setZoomFactor: (factor) => webFrame.setZoomFactor(factor),
   getZoomFactor: () => webFrame.getZoomFactor(),
 });

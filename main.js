@@ -53,6 +53,7 @@ const {
   resolveFrontendTarget,
 } = require("./src/frontend");
 const { registerIpcHandlers } = require("./src/ipc");
+const { setupMenu } = require("./src/menu");
 
 // From here on, everything the desktop app reports also goes to the log files
 const logFolder = app.getPath("userData");
@@ -263,7 +264,11 @@ process.on("SIGTERM", () => {
   process.exit(0);
 });
 
-if (gotLock) app.whenReady().then(initApp);
+if (gotLock)
+  app.whenReady().then(() => {
+    setupMenu();
+    return initApp();
+  });
 
 app.on("window-all-closed", () => {
   // Splash closing hands over to the main window — don't quit during that gap.

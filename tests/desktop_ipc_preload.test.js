@@ -29,6 +29,7 @@ test("Preload script context bridge surface and structure", () => {
     "getBackendStatus",
     "restartBackend",
     "quitApp",
+    "onMenuCommand",
     "setZoomFactor",
     "getZoomFactor",
   ];
