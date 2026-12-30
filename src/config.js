@@ -19,7 +19,7 @@ const path = require("path");
 
 const BACKEND_PORT = 8000;
 const FRONTEND_PORT = 3000;
-const CLOUD_FRONTEND_URL = "https://datakarkhana-frontend.vercel.app";
+const CLOUD_FRONTEND_URL = "https://app.orchastic.com";
 const LOCAL_FRONTEND_URL = `http://localhost:${FRONTEND_PORT}`;
 const BACKEND_HEALTH_URL = `http://127.0.0.1:${BACKEND_PORT}/api/health`;
 
